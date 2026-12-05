@@ -22,16 +22,46 @@ export default function UpdatePasswordPage() {
         const url = new URL(window.location.href)
         const hashParams = new URLSearchParams(window.location.hash.slice(1))
         const code = url.searchParams.get('code')
+        const tokenHash = url.searchParams.get('token_hash')
         const accessToken = hashParams.get('access_token')
         const refreshToken = hashParams.get('refresh_token')
         const type = hashParams.get('type') ?? url.searchParams.get('type')
+
+        // Email template style: /auth/update-password?token_hash=...&type=recovery
+        if (tokenHash) {
+          const { error } = await supabase.auth.verifyOtp({
+            type: 'recovery',
+            token_hash: tokenHash,
+          })
+
+          if (!mounted) return
+
+          if (error) {
+            setMessage('This reset link is invalid or expired. Please request a new reset email.')
+            setCheckingSession(false)
+            return
+          }
+
+          // Remove the one-time token from the address bar
+          window.history.replaceState(null, '', url.pathname)
+          setCheckingSession(false)
+          return
+        }
 
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code)
 
           if (!mounted) return
 
-          if (error) {
+          // The Supabase client may already have exchanged the code on its own,
+          // so only show an error if there's still no session.
+          const {
+            data: { session: codeSession },
+          } = await supabase.auth.getSession()
+
+          if (!mounted) return
+
+          if (error && !codeSession) {
             setMessage('This reset link is invalid or expired. Please request a new reset email.')
             setCheckingSession(false)
             return
