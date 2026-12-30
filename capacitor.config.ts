@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   webDir: 'mobile-shell',
   backgroundColor: '#f8f5f0',
   server: {
-    url: 'https://rommana-loyalty.vercel.app/dashboard',
+    url: 'https://rewards.rommana.ca/dashboard',
     errorPath: 'offline.html',
   },
   ios: { contentInset: 'always' },
