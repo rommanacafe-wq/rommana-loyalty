@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { requireStaff } from '@/lib/require-staff'
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireStaff()
+    if (denied) return denied
+
     const supabase = await createClient()
     const { userId, loyaltyCode } = await req.json()
 

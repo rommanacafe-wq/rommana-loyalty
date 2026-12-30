@@ -1,20 +1,13 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  }
-)
+import { requireStaff } from '@/lib/require-staff'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireStaff()
+    if (denied) return denied
+
+    const supabaseAdmin = createAdminClient()
     const { userId, amountSpent } = await req.json()
 
     if (!userId || amountSpent === undefined || amountSpent === null) {
@@ -51,27 +44,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: transactionError.message }, { status: 500 })
     }
 
-    const nextBalance = Number(profile.points_balance || 0) + pointsToAdd
-    const nextTotal = Number(profile.total_points_earned || 0) + pointsToAdd
-
-    const { error: updateError } = await supabaseAdmin
+    // The update_points_on_transaction trigger has already added the points.
+    // Do not update profiles.points_balance here.
+    const { data: updatedProfile, error: balanceError } = await supabaseAdmin
       .from('profiles')
-      .update({
-        points_balance: nextBalance,
-        total_points_earned: nextTotal,
-        updated_at: new Date().toISOString(),
-      })
+      .select('points_balance, total_points_earned')
       .eq('id', userId)
+      .single()
 
-    if (updateError) {
-      return NextResponse.json({ error: updateError.message }, { status: 500 })
+    if (balanceError) {
+      console.error('Points added, but reading the new balance failed:', balanceError)
     }
 
     return NextResponse.json({
       success: true,
       pointsAdded: pointsToAdd,
-      newPointsBalance: nextBalance,
-      newTotalPointsEarned: nextTotal,
+      newPointsBalance:
+        updatedProfile?.points_balance ??
+        Number(profile.points_balance || 0) + pointsToAdd,
+      newTotalPointsEarned:
+        updatedProfile?.total_points_earned ??
+        Number(profile.total_points_earned || 0) + pointsToAdd,
     })
   } catch (error) {
     console.error('ADD POINTS API ERROR:', error)

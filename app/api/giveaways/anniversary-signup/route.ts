@@ -109,24 +109,7 @@ export async function POST() {
     }
 
     if (prize.reward_type === 'bonus_points') {
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('points_balance, total_points_earned')
-        .eq('id', userId)
-        .single()
-
-      if (profileError || !profile) {
-        return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
-      }
-
-      await supabase
-        .from('profiles')
-        .update({
-          points_balance: (profile.points_balance || 0) + 10,
-          total_points_earned: (profile.total_points_earned || 0) + 10,
-        })
-        .eq('id', userId)
-
+      // The update_points_on_transaction trigger adds the points to the profile.
       await supabase.from('transactions').insert({
         user_id: userId,
         description: 'Anniversary Giveaway Bonus',
