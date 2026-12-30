@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 *.jks
 *.p8
 *.p12
+
+# Firebase settings are added by the build
+google-services.json
+GoogleService-Info.plist

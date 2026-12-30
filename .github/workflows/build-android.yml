@@ -1,10 +1,13 @@
-# Builds the Android app. Start it by hand: Actions > Build Android app > Run workflow.
+# Builds the Android app. Runs when the app branch changes, or by hand:
+# Actions > Build Android app > Run workflow.
 # Always makes a test app to install on a phone. Also makes the Play Store file
 # once the signing key secrets are set.
 name: Build Android app
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/mobile-app]
 
 permissions:
   contents: read
