@@ -24,23 +24,26 @@ export async function getPushStatus(): Promise<PushStatus> {
 }
 
 // Sends this phone's current token to the server. Tokens change now and then.
-export async function registerPush() {
+// Pass news to change the opt-in. Returns whether this phone gets news and offers.
+export async function registerPush(news?: boolean): Promise<boolean> {
   const { FirebaseMessaging } = await loadMessaging()
+  const previous = savedToken()
   const { token } = await FirebaseMessaging.getToken()
 
   const res = await fetch('/api/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, platform: Capacitor.getPlatform() }),
+    body: JSON.stringify({ token, news, previous, platform: Capacitor.getPlatform() }),
   })
   if (!res.ok) throw new Error('Could not register this phone')
   localStorage.setItem(TOKEN_KEY, token)
+  return (await res.json()).news
 }
 
-export async function enablePush(): Promise<PushStatus> {
+export async function enablePush(news: boolean): Promise<PushStatus> {
   const { receive } = await (await loadMessaging()).FirebaseMessaging.requestPermissions()
   if (receive !== 'granted') return 'blocked'
-  await registerPush()
+  await registerPush(news)
   return 'on'
 }
 

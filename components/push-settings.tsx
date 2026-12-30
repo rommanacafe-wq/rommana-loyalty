@@ -15,15 +15,16 @@ import {
 // Only appears inside the phone app. With onlyWhenOff, it disappears once notifications are on.
 export function PushSettings({ onlyWhenOff = false }: { onlyWhenOff?: boolean }) {
   const [status, setStatus] = useState<PushStatus | null>(null)
+  const [news, setNews] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!isNativeApp()) return
     getPushStatus()
-      .then((current) => {
+      .then(async (current) => {
         setStatus(current)
-        if (current === 'on') return registerPush()
+        if (current === 'on') setNews(await registerPush())
       })
       .catch((err) => console.error('Push setup failed:', err))
   }, [])
@@ -37,11 +38,29 @@ export function PushSettings({ onlyWhenOff = false }: { onlyWhenOff?: boolean })
       if (status === 'on') {
         await disablePush()
         setStatus('off')
+        setNews(false)
       } else {
-        setStatus(await enablePush())
+        setStatus(await enablePush(news))
       }
     } catch (err) {
       console.error('Push toggle failed:', err)
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function changeNews(wanted: boolean) {
+    setNews(wanted)
+    setError('')
+    if (status !== 'on') return
+
+    setBusy(true)
+    try {
+      setNews(await registerPush(wanted))
+    } catch (err) {
+      console.error('News opt-in failed:', err)
+      setNews(!wanted)
       setError('Something went wrong. Please try again.')
     } finally {
       setBusy(false)
@@ -67,6 +86,18 @@ export function PushSettings({ onlyWhenOff = false }: { onlyWhenOff?: boolean })
         <p role="alert" className="mt-3 text-sm font-medium text-[#620b0b]">
           {error}
         </p>
+      )}
+      {status !== 'blocked' && (
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[#2f241f]">
+          <input
+            type="checkbox"
+            checked={news}
+            disabled={busy}
+            onChange={(e) => changeNews(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-[#620b0b]"
+          />
+          Also send me café news and offers
+        </label>
       )}
       {status !== 'blocked' && (
         <Button

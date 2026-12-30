@@ -17,7 +17,8 @@ const sections: { title: string; items: string[] }[] = [
     title: 'How we use it',
     items: [
       'To run your account, add your points and give you rewards, including your birthday drink.',
-      'To send account emails, and notifications if you turn them on.',
+      'To send account emails, and points notifications if you turn them on.',
+      'To send café news and offers to the app, only if you choose them. You can turn them off in your profile at any time.',
       'We do not sell your information.',
     ],
   },
