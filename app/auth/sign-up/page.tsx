@@ -149,6 +149,13 @@ export default function SignUpPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Creating account...' : 'Create Account'}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              By joining, you agree to our{' '}
+              <Link href="/privacy" className="underline">
+                privacy policy
+              </Link>
+              .
+            </p>
             <p className="text-sm text-muted-foreground text-center">
               Already have an account?{' '}
               <Link href="/auth/login" className="text-primary hover:underline font-medium">

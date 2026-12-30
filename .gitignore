@@ -14,3 +14,10 @@ next.user-config.*
 node_modules
 .next/
 .DS_Store
+
+# Native builds
+tsconfig.tsbuildinfo
+*.keystore
+*.jks
+*.p8
+*.p12

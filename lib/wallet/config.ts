@@ -1,7 +1,7 @@
 // Each wallet stays hidden until all of its environment variables are set in Vercel.
 
 // Accepts keys pasted with real line breaks or with \n.
-function pem(value: string | undefined) {
+export function pem(value: string | undefined) {
   return value?.replace(/\\n/g, '\n').trim()
 }
 

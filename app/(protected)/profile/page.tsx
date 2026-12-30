@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { DeleteAccount } from '@/components/delete-account'
+import { PushSettings } from '@/components/push-settings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -314,6 +316,14 @@ export default function ProfilePage() {
                 </form>
               </CardContent>
             </Card>
+
+            <PushSettings />
+            <DeleteAccount />
+            <p className="text-center text-sm">
+              <a href="/privacy" className="font-medium text-[#620b0b] underline">
+                Privacy policy
+              </a>
+            </p>
           </div>
         </div>
       </div>

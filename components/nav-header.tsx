@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Coffee, LayoutDashboard, Gift, History, User, LogOut } from 'lucide-react'
+import { disablePush } from '@/lib/native-app'
 import { cn } from '@/lib/utils'
 import { RommanaRound } from '@/components/rommana-round'
 
@@ -32,6 +33,8 @@ export function NavHeader({ userName }: NavHeaderProps) {
   ]
 
   async function handleSignOut() {
+    // Stop this customer's notifications on this phone.
+    await disablePush().catch(() => {})
     await supabase.auth.signOut()
     router.push('/')
     router.refresh()

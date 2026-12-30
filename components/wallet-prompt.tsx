@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { isNativeApp, openWalletInApp } from '@/lib/native-app'
 import { RommanaRound } from '@/components/rommana-round'
 
 const STORAGE_KEY = 'rommana-wallet-prompt'
@@ -69,9 +70,19 @@ export function WalletPrompt({ google, apple }: { google: boolean; apple: boolea
     setOpen(false)
   }
 
-  function added() {
+  function handleAdd(event: React.MouseEvent, wallet: 'apple' | 'google') {
     remember('added')
     setOpen(false)
+    if (!isNativeApp()) return
+
+    // The app can't save the card itself, so it opens the link outside its window.
+    event.preventDefault()
+    setFailed(false)
+    openWalletInApp(wallet).catch((error) => {
+      console.error('Wallet link failed:', error)
+      remember('0')
+      setFailed(true)
+    })
   }
 
   // Plain links, not next/link, so the card isn't created by prefetching.
@@ -80,7 +91,7 @@ export function WalletPrompt({ google, apple }: { google: boolean; apple: boolea
       {showApple && (
         <a
           href="/api/wallet/apple"
-          onClick={added}
+          onClick={(event) => handleAdd(event, 'apple')}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-black px-5 py-3 font-medium text-white transition hover:opacity-90"
         >
           <Wallet className="h-5 w-5" />
@@ -90,7 +101,7 @@ export function WalletPrompt({ google, apple }: { google: boolean; apple: boolea
       {showGoogle && (
         <a
           href="/api/wallet/google"
-          onClick={added}
+          onClick={(event) => handleAdd(event, 'google')}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-black px-5 py-3 font-medium text-white transition hover:opacity-90"
         >
           <Wallet className="h-5 w-5" />

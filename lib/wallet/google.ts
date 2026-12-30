@@ -1,54 +1,18 @@
-import { createSign } from 'crypto'
+import { getGoogleAccessToken, signJwt } from '@/lib/google-auth'
 import { googleWalletConfig } from './config'
 import { SITE_URL, getWalletMember, type WalletMember } from './member'
 
+const SCOPE = 'https://www.googleapis.com/auth/wallet_object.issuer'
 const API = 'https://walletobjects.googleapis.com/walletobjects/v1'
 
 type Config = NonNullable<ReturnType<typeof googleWalletConfig>>
-
-function signJwt(claims: object, config: Config) {
-  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
-  const body = `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode(claims)}`
-  const signature = createSign('RSA-SHA256').update(body).sign(config.privateKey, 'base64url')
-  return `${body}.${signature}`
-}
-
-let cachedToken: { value: string; expiresAt: number } | null = null
-
-async function getAccessToken(config: Config) {
-  const now = Math.floor(Date.now() / 1000)
-  if (cachedToken && cachedToken.expiresAt > now + 60) return cachedToken.value
-
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: signJwt(
-        {
-          iss: config.clientEmail,
-          scope: 'https://www.googleapis.com/auth/wallet_object.issuer',
-          aud: 'https://oauth2.googleapis.com/token',
-          iat: now,
-          exp: now + 3600,
-        },
-        config
-      ),
-    }),
-  })
-
-  if (!res.ok) throw new Error(`Google token request failed: ${res.status} ${await res.text()}`)
-
-  const data = await res.json()
-  cachedToken = { value: data.access_token, expiresAt: now + data.expires_in }
-  return cachedToken.value
-}
 
 async function walletRequest(config: Config, method: string, path: string, body?: object) {
   return fetch(`${API}/${path}`, {
     method,
     cache: 'no-store',
     headers: {
-      Authorization: `Bearer ${await getAccessToken(config)}`,
+      Authorization: `Bearer ${await getGoogleAccessToken(config, SCOPE)}`,
       'Content-Type': 'application/json',
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -126,7 +90,7 @@ export async function createGoogleSaveUrl(userId: string) {
       origins: [],
       payload: { loyaltyObjects: [{ id, classId: classId(config) }] },
     },
-    config
+    config.privateKey
   )
 
   return `https://pay.google.com/gp/v/save/${token}`
@@ -152,5 +116,25 @@ export async function syncGoogleWalletPoints(userId: string) {
     }
   } catch (error) {
     console.error('Google Wallet sync failed:', error)
+  }
+}
+
+// Marks the saved card as expired when a customer deletes their account.
+export async function expireGoogleWalletCard(userId: string) {
+  const config = googleWalletConfig()
+  if (!config) return
+
+  try {
+    const res = await walletRequest(
+      config,
+      'PATCH',
+      `loyaltyObject/${objectId(config, userId)}`,
+      { state: 'EXPIRED', accountName: 'Deleted account' }
+    )
+    if (!res.ok && res.status !== 404) {
+      console.error('Google Wallet expiry failed:', res.status, await res.text())
+    }
+  } catch (error) {
+    console.error('Google Wallet expiry failed:', error)
   }
 }
