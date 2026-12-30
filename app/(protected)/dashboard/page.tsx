@@ -5,6 +5,8 @@ import { Gift, ArrowRight, Download } from 'lucide-react'
 import QRCode from 'react-qr-code'
 import { BirthdayBanner } from '@/components/birthday-banner'
 import { RommanaRound } from '@/components/rommana-round'
+import { WalletPrompt } from '@/components/wallet-prompt'
+import { availableWallets } from '@/lib/wallet/config'
 import AnniversaryGiveawayBanner from '@/components/AnniversaryGiveawayBanner'
 
 export default async function DashboardPage() {
@@ -191,6 +193,8 @@ export default async function DashboardPage() {
                 </p>
               </div>
             </div>
+
+            <WalletPrompt {...availableWallets()} />
 
             <div className="rommana-card rounded-3xl p-6">
               <p className="text-sm uppercase tracking-[0.18em] text-[#620b0b]/70">

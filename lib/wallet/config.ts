@@ -1,0 +1,39 @@
+// Each wallet stays hidden until all of its environment variables are set in Vercel.
+
+// Accepts keys pasted with real line breaks or with \n.
+function pem(value: string | undefined) {
+  return value?.replace(/\\n/g, '\n').trim()
+}
+
+export function googleWalletConfig() {
+  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID?.trim()
+  const clientEmail = process.env.GOOGLE_WALLET_CLIENT_EMAIL?.trim()
+  const privateKey = pem(process.env.GOOGLE_WALLET_PRIVATE_KEY)
+
+  return issuerId && clientEmail && privateKey ? { issuerId, clientEmail, privateKey } : null
+}
+
+export function appleWalletConfig() {
+  const passTypeIdentifier = process.env.APPLE_PASS_TYPE_ID?.trim()
+  const teamIdentifier = process.env.APPLE_TEAM_ID?.trim()
+  const signerCert = pem(process.env.APPLE_PASS_CERT)
+  const signerKey = pem(process.env.APPLE_PASS_KEY)
+  const wwdr = pem(process.env.APPLE_WWDR_CERT)
+
+  return passTypeIdentifier && teamIdentifier && signerCert && signerKey && wwdr
+    ? {
+        passTypeIdentifier,
+        teamIdentifier,
+        certificates: {
+          signerCert,
+          signerKey,
+          signerKeyPassphrase: process.env.APPLE_PASS_KEY_PASSPHRASE || undefined,
+          wwdr,
+        },
+      }
+    : null
+}
+
+export function availableWallets() {
+  return { google: !!googleWalletConfig(), apple: !!appleWalletConfig() }
+}

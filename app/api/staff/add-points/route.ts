@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { requireStaff } from '@/lib/require-staff'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { syncGoogleWalletPoints } from '@/lib/wallet/google'
 
 export async function POST(req: Request) {
   try {
@@ -55,6 +56,8 @@ export async function POST(req: Request) {
     if (balanceError) {
       console.error('Points added, but reading the new balance failed:', balanceError)
     }
+
+    after(() => syncGoogleWalletPoints(userId))
 
     return NextResponse.json({
       success: true,

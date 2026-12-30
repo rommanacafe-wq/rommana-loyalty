@@ -1,7 +1,8 @@
 import { randomInt } from 'crypto'
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { syncGoogleWalletPoints } from '@/lib/wallet/google'
 import { MIN_DISCOUNT_POINTS, discountDollars } from '@/lib/discount'
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -74,6 +75,8 @@ export async function POST(req: Request) {
         { status: 500 }
       )
     }
+
+    after(() => syncGoogleWalletPoints(user.id))
 
     return NextResponse.json({ success: true, code, amount })
   } catch (error) {
