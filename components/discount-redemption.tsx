@@ -3,7 +3,11 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import {
+  MIN_DISCOUNT_POINTS as MIN_POINTS,
+  POINTS_PER_DOLLAR,
+  discountDollars,
+} from '@/lib/discount'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -23,8 +27,6 @@ interface DiscountRedemptionProps {
   userId: string
 }
 
-const POINTS_PER_DOLLAR = 20
-const MIN_POINTS = 50
 const STEP_POINTS = 10
 
 export function DiscountRedemption({
@@ -39,7 +41,6 @@ export function DiscountRedemption({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const router = useRouter()
-  const supabase = createClient()
 
   const canRedeem = userPoints >= MIN_POINTS
   const maxPoints = userPoints
@@ -49,7 +50,9 @@ export function DiscountRedemption({
     maxPoints
   )
 
-  const discountAmount = (safePointsToRedeem / POINTS_PER_DOLLAR).toFixed(2)
+  const [createdAmount, setCreatedAmount] = useState<string | null>(null)
+  // After redeeming, the balance drops, so show the amount the server confirmed.
+  const discountAmount = createdAmount ?? discountDollars(safePointsToRedeem)
 
   function adjustPoints(delta: number) {
     const newValue = pointsToRedeem + delta
@@ -92,39 +95,24 @@ export function DiscountRedemption({
     setErrorMessage(null)
 
     try {
-      const code = `DISC-${Math.random()
-        .toString(36)
-        .substring(2, 8)
-        .toUpperCase()}`
+      const res = await fetch('/api/rewards/discount', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points: safePointsToRedeem }),
+      })
 
-      const expiresAt = new Date()
-      expiresAt.setDate(expiresAt.getDate() + 30)
+      const data = await res.json()
 
-      const { error: redemptionError } = await supabase
-        .from('redemptions')
-        .insert({
-          user_id: userId,
-          reward_id: null,
-          points_spent: safePointsToRedeem,
-          redemption_code: code,
-          status: 'pending',
-          expires_at: expiresAt.toISOString(),
-        })
-
-      if (redemptionError) {
-        console.error('Discount redemption error:', redemptionError)
+      if (!res.ok) {
         setErrorMessage(
-          redemptionError.message ||
-            'Unable to create your discount. Please try again.'
+          data.error || 'Unable to create your discount. Please try again.'
         )
         return
       }
 
-      // Supabase's deduct_points_on_redemption trigger deducts the points.
-      // Do not update profiles.points_balance here.
-
+      setCreatedAmount(data.amount)
       setSuccess(true)
-      setRedemptionCode(code)
+      setRedemptionCode(data.code)
       router.refresh()
     } catch (error) {
       console.error('Unexpected redemption error:', error)
@@ -140,6 +128,7 @@ export function DiscountRedemption({
     setShowConfirm(false)
     setSuccess(false)
     setRedemptionCode(null)
+    setCreatedAmount(null)
     setErrorMessage(null)
     setPointsToRedeem(MIN_POINTS)
   }
