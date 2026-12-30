@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 
-export const SITE_URL = 'https://rommana-loyalty.vercel.app'
+export const SITE_URL = 'https://rewards.rommana.ca'
 
 export type WalletMember = {
   id: string
