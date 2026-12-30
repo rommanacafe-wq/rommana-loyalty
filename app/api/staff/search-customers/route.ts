@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { requireStaff } from '@/lib/require-staff'
 
 export async function POST(req: Request) {
   try {
+    const denied = await requireStaff()
+    if (denied) return denied
+
     const supabase = await createClient()
     const body = await req.json()
 
@@ -19,10 +23,6 @@ export async function POST(req: Request) {
         `first_name.ilike.%${search}%,last_name.ilike.%${search}%,email.ilike.%${search}%,loyalty_code.ilike.%${search}%`
       )
       .limit(20)
-
-    console.log('SEARCH TERM:', search)
-    console.log('SEARCH RESULTS:', data)
-    console.log('SEARCH ERROR:', error)
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
