@@ -14,8 +14,8 @@ App ID (permanent): `ca.rommana.rewards`
 4. In App Store Connect, create the app with the same ID, and an API key with the Admin role.
 5. Add these to Vercel. Never commit them:
    - Notifications: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
-   - Google Wallet: nothing to add. The issuer ID is in `lib/wallet/config.ts`, where
-     `GOOGLE_WALLET_PUBLIC` shows the button to everyone once Google grants publishing access.
+   - Google Wallet: nothing to add. The issuer ID is in `lib/wallet/config.ts`. Google
+     granted publishing access on December 31, 2026, so every Android customer sees the button.
      It uses the Firebase service account, which needs the
      Google Wallet API turned on in its project and Developer access in the Google Pay & Wallet
      Console. To use a separate account, also add `GOOGLE_WALLET_CLIENT_EMAIL` and
