@@ -43,6 +43,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [noProfile, setNoProfile] = useState(false)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phone, setPhone] = useState('')
@@ -85,7 +86,10 @@ export default function ProfilePage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
-    if (!profile) return
+    if (!profile) {
+      setNoProfile(true)
+      return
+    }
 
     setSaving(true)
     setSaved(false)
@@ -320,6 +324,12 @@ export default function ProfilePage() {
                         'Save Changes'
                       )}
                     </Button>
+                    {noProfile && (
+                      <p role="alert" className="text-sm font-medium text-[#620b0b]">
+                        We couldn&apos;t find your member profile. Please refresh the page. If this
+                        keeps happening, ask us at the café.
+                      </p>
+                    )}
                     {saveFailed && (
                       <p role="alert" className="text-sm font-medium text-[#620b0b]">
                         That didn&apos;t save. Please try again.
