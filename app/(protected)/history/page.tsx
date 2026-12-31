@@ -32,11 +32,12 @@ export default async function HistoryPage() {
     redirect('/auth/login')
   }
 
-  // Purchase / points earning history
+  // Points earned. Points spent have their own tab.
   const { data: transactions } = await supabase
     .from('transactions')
     .select('*')
     .eq('user_id', user.id)
+    .gte('points_earned', 0)
     .order('created_at', { ascending: false })
 
   // Redeemed points rewards
@@ -87,7 +88,8 @@ export default async function HistoryPage() {
 
   function formatDate(dateString: string) {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('en-CA', {
+      timeZone: 'America/Toronto',
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -97,11 +99,12 @@ export default async function HistoryPage() {
   }
 
   function formatCurrency(amount: number | null) {
-    if (amount === null || amount === undefined) return '—'
+    // Bonuses have no purchase amount.
+    if (!amount) return ''
 
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-CA', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'CAD',
     }).format(amount)
   }
 
@@ -124,11 +127,11 @@ export default async function HistoryPage() {
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="purchases" className="gap-2">
               <Coffee className="h-4 w-4" />
-              Purchases
+              Earned
             </TabsTrigger>
             <TabsTrigger value="redemptions" className="gap-2">
               <Gift className="h-4 w-4" />
-              Redemptions
+              Redeemed
             </TabsTrigger>
           </TabsList>
 
@@ -136,15 +139,15 @@ export default async function HistoryPage() {
             <Card className="rounded-3xl border-[#620b0b]/10 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg text-[#2f241f]">
-                  Purchase History
+                  Points earned
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {!purchaseHistory || purchaseHistory.length === 0 ? (
                   <div className="py-12 text-center text-[#4d3f38]">
                     <Coffee className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                    <p className="font-medium">No purchases yet</p>
-                    <p className="text-sm">Your purchase history will appear here</p>
+                    <p className="font-medium">No points yet</p>
+                    <p className="text-sm">Show your member card at the café to start earning</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -182,7 +185,7 @@ export default async function HistoryPage() {
             <Card className="rounded-3xl border-[#620b0b]/10 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg text-[#2f241f]">
-                  Redemption History
+                  Rewards redeemed
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -216,7 +219,7 @@ export default async function HistoryPage() {
 
                         <div className="text-right">
                           <p className="font-semibold text-[#620b0b]">
-                            -{redemption.points_spent || 0} pts
+                            {redemption.points_spent ? `-${redemption.points_spent} pts` : 'Free'}
                           </p>
                           <p className="inline-block rounded-full bg-[#f3eee8] px-2 py-0.5 text-xs text-[#4d3f38]">
                             {redemption.status}

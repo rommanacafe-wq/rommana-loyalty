@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Coffee, Gift, Star, Loader2, Check } from 'lucide-react'
+import { Coffee, Croissant, Gift, ShoppingBag, Ticket, Loader2, Check } from 'lucide-react'
 
 interface Reward {
   id: string
@@ -31,9 +31,10 @@ interface RewardCardProps {
 }
 
 const categoryIcons: Record<string, React.ReactNode> = {
-  drink: <Coffee className="h-8 w-8" />,
-  food: <Gift className="h-8 w-8" />,
-  combo: <Star className="h-8 w-8" />,
+  drinks: <Coffee className="h-8 w-8" />,
+  food: <Croissant className="h-8 w-8" />,
+  discount: <Ticket className="h-8 w-8" />,
+  merchandise: <ShoppingBag className="h-8 w-8" />,
 }
 
 export function RewardCard({ reward, userPoints, userId }: RewardCardProps) {

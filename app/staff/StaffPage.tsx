@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { isNativeApp } from '@/lib/native-app'
 
 
 type ScanResult = {
@@ -43,6 +44,9 @@ type CustomerHistory = {
 
 export default function StaffPage() {
   const qrRef = useRef<any>(null)
+  const handlingScan = useRef(false)
+  const customerPanel = useRef<HTMLDivElement>(null)
+  const [inApp, setInApp] = useState(false)
 
   const [scanResult, setScanResult] = useState<ScanResult | null>(null)
   const [customer, setCustomer] = useState<Customer | null>(null)
@@ -235,9 +239,23 @@ async function fetchRewardCatalog() {
     }
   }
 
+  // Clears everything from the last customer, so it can't be mistaken for this one.
+  function showCustomer(next: Customer) {
+    setCustomer(next)
+    setRewards([])
+    setAmountSpent('')
+    setPointsMessage('')
+    setRewardActionMessage('')
+    setPointsRedeemMessage('')
+    setHistory(null)
+    setHistoryMessage('')
+    // On a phone the customer is below the scanner, so bring them into view.
+    setTimeout(() => customerPanel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
+  }
+
   async function loadAndSetCustomer(payload: ScanResult) {
     const customerData = await loadCustomer(payload)
-    setCustomer(customerData)
+    showCustomer(customerData)
     setScanResult({
       userId: customerData.id,
       loyaltyCode: customerData.loyaltyCode,
@@ -295,11 +313,15 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
   }
 }
   async function handleScan(decodedText: string) {
+    // The camera reads the same code many times a second.
+    if (handlingScan.current) return
+    handlingScan.current = true
+
     try {
       const parsed = parseQrPayload(decodedText)
 
       if (!parsed) {
-        setMessage(`Invalid QR: ${decodedText}`)
+        setMessage('That isn\'t a Rommana member code. Try again, or search by name.')
         return
       }
 
@@ -312,6 +334,8 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
     } catch (error) {
       console.error('Scan error:', error)
       setMessage(error instanceof Error ? error.message : 'Scan failed')
+    } finally {
+      handlingScan.current = false
     }
   }
 
@@ -323,7 +347,7 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
 
     try {
       await loadAndSetCustomer({
-        loyaltyCode: lookupCode.trim(),
+        loyaltyCode: lookupCode.trim().toUpperCase(),
       })
       setLookupMessage('Customer loaded successfully')
       setMessage('')
@@ -375,7 +399,7 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
 
   async function handleSelectCustomer(selected: Customer) {
   try {
-    setCustomer(selected)
+    showCustomer(selected)
     setScanResult({
       userId: selected.id,
       loyaltyCode: selected.loyaltyCode,
@@ -468,7 +492,7 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
       const res = await fetch('/api/rewards/redeem', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code: code.trim().toUpperCase() }),
       })
 
       const data = await res.json()
@@ -612,6 +636,8 @@ setVisiblePurchases(5)
 setVisibleRedemptions(5)
 }
 
+  useEffect(() => setInApp(isNativeApp()), [])
+
   useEffect(() => {
     return () => {
       stopScanner()
@@ -626,9 +652,9 @@ setVisibleRedemptions(5)
             <p className="text-sm uppercase tracking-[0.3em] text-[#620b0b]/70">
               Staff Dashboard
             </p>
-            <h1 className="mt-2 text-3xl font-semibold">Scan or Lookup </h1>
+            <h1 className="mt-2 text-3xl font-semibold">Scan or look up</h1>
             <p className="mt-2 text-sm text-[#4d3f38]">
-              Scan customer QR codes, look up by loyalty code or first name, add points, or redeem rewards.
+              Find a customer, then add points or redeem a reward.
             </p>
             <a
               href="/staff/announcements"
@@ -650,7 +676,14 @@ setVisibleRedemptions(5)
               <h2 className="mt-1 text-xl font-semibold">Scan customer QR</h2>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            {inApp && (
+              <p className="rounded-2xl bg-[#f8f5f0] p-4 text-sm text-[#4d3f38]">
+                The camera doesn&apos;t work inside the app. Open rewards.rommana.ca in your browser to
+                scan, or search by name here.
+              </p>
+            )}
+
+            <div className={inApp ? 'hidden' : 'flex flex-wrap gap-3'}>
               <button
                 onClick={startScanner}
                 disabled={isScanning || isStarting}
@@ -668,7 +701,10 @@ setVisibleRedemptions(5)
               </button>
             </div>
 
-            <div id="reader" className="min-h-[320px] rounded-2xl bg-[#f3eee8]" />
+            <div
+              id="reader"
+              className={`rounded-2xl bg-[#f3eee8] ${isScanning || isStarting ? 'min-h-[320px]' : ''}`}
+            />
 
             {message && (
               <div className="rounded-2xl border border-[#620b0b]/10 bg-[#fffdf9] p-4 text-sm">
@@ -689,7 +725,9 @@ setVisibleRedemptions(5)
               <input
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value)}
-                placeholder="Enter loyalty code"
+                placeholder="RMNA-..."
+                autoCapitalize="characters"
+                onKeyDown={(e) => e.key === 'Enter' && handleManualLookup()}
                 className="w-full rounded-2xl border border-[#620b0b]/15 px-4 py-3 outline-none focus:border-[#620b0b]"
               />
 
@@ -709,13 +747,14 @@ setVisibleRedemptions(5)
                 <p className="text-sm uppercase tracking-[0.18em] text-[#620b0b]/70">
                   Name Search
                 </p>
-                <h2 className="mt-1 text-xl font-semibold">Find by first name</h2>
+                <h2 className="mt-1 text-xl font-semibold">Find by name or email</h2>
               </div>
 
               <input
                 value={firstNameQuery}
                 onChange={(e) => setFirstNameQuery(e.target.value)}
-                placeholder="Enter first name"
+                placeholder="Name or email"
+                onKeyDown={(e) => e.key === 'Enter' && handleFirstNameSearch()}
                 className="w-full rounded-2xl border border-[#620b0b]/15 px-4 py-3 outline-none focus:border-[#620b0b]"
               />
 
@@ -749,7 +788,10 @@ setVisibleRedemptions(5)
           </div>
         </div>
 
-        <div className="space-y-4 rounded-3xl border border-[#620b0b]/10 bg-white p-6 shadow-sm">
+        <div
+          ref={customerPanel}
+          className="scroll-mt-4 space-y-4 rounded-3xl border border-[#620b0b]/10 bg-white p-6 shadow-sm"
+        >
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm uppercase tracking-[0.18em] text-[#620b0b]/70">
@@ -770,27 +812,24 @@ setVisibleRedemptions(5)
 
           {customer ? (
             <>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl bg-[#f8f5f0] p-4">
-                  <p className="text-sm text-[#620b0b]/70">User ID</p>
-                  <p className="mt-1 break-all font-medium">{customer.id}</p>
-                </div>
-
-                <div className="rounded-2xl bg-[#f8f5f0] p-4">
-                  <p className="text-sm text-[#620b0b]/70">Loyalty Code</p>
-                  <p className="mt-1 font-medium">
-                    {customer.loyaltyCode || scanResult?.loyaltyCode || '—'}
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm text-[#4d3f38]">
+                Loyalty code: {customer.loyaltyCode || scanResult?.loyaltyCode || '—'}
+              </p>
 
               <div className="space-y-3 rounded-2xl border border-[#620b0b]/10 bg-[#fffdf9] p-4">
-                <p className="font-medium text-[#2f241f]">Add Points</p>
+                <div>
+                  <p className="font-medium text-[#2f241f]">Add Points</p>
+                  <p className="text-sm text-[#4d3f38]">
+                    Amount before tax and tip. Leave out merch.
+                  </p>
+                </div>
 
                 <input
                   value={amountSpent}
                   onChange={(e) => setAmountSpent(e.target.value)}
-                  placeholder="Enter amount spent before tax & tip (DO NOT include merch)"
+                  inputMode="decimal"
+                  aria-label="Amount spent"
+                  placeholder="Amount, for example 12.50"
                   className="w-full rounded-2xl border border-[#620b0b]/15 px-4 py-3 outline-none focus:border-[#620b0b]"
                 />
 
@@ -891,7 +930,7 @@ setVisibleRedemptions(5)
             </>
           ) : (
             <div className="rounded-2xl bg-[#f8f5f0] p-4 text-sm text-[#4d3f38]">
-              Scan a customer QR code, enter a loyalty code, or search by first name to load their profile.
+              Scan a customer QR code, enter a loyalty code, or search by name to load their profile.
             </div>
           )}
           <button
@@ -965,7 +1004,9 @@ setVisibleRedemptions(5)
               <p className="font-semibold text-[#620b0b]">
                 {item.points_spent ? `-${item.points_spent} pts` : 'Redeemed'}
               </p>
-              {history.redemptions.length > visibleRedemptions && (
+            </div>
+          ))}
+          {history.redemptions.length > visibleRedemptions && (
   <button
     type="button"
     onClick={() => setVisibleRedemptions((prev) => prev + 5)}
@@ -974,9 +1015,6 @@ setVisibleRedemptions(5)
     View More Redemptions
   </button>
 )}
-            </div>
-            
-          ))}
         </div>
       )}
     </div>

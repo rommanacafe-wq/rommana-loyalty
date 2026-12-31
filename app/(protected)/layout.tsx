@@ -1,13 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { NavHeader } from '@/components/nav-header'
-import { Noto_Naskh_Arabic } from 'next/font/google'
-
-const notoNaskhArabic = Noto_Naskh_Arabic({
-  subsets: ['arabic'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-arabic',
-})
 
 export default async function ProtectedLayout({
   children,
@@ -29,13 +22,19 @@ export default async function ProtectedLayout({
     .eq('id', user.id)
     .single()
 
+  const { data: staffUser } = await supabase
+    .from('staff_users')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
   const userName = profile
     ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || user.email
     : user.email
 
   return (
-    <div className={`${notoNaskhArabic.variable} min-h-screen flex flex-col bg-background`}>
-      <NavHeader userName={userName} />
+    <div className="min-h-screen flex flex-col bg-background">
+      <NavHeader userName={userName} isStaff={!!staffUser} />
       <main className="flex-1">{children}</main>
     </div>
   )

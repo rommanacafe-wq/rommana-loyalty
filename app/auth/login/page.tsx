@@ -61,7 +61,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
 
-        <form onSubmit={handleLogin}>
+        <form onSubmit={handleLogin} className="space-y-6">
           <CardContent className="space-y-4">
             {error && (
               <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -73,6 +73,7 @@ export default function LoginPage() {
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                autoComplete="email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -94,6 +95,7 @@ export default function LoginPage() {
 
               <Input
                 id="password"
+                autoComplete="current-password"
                 type="password"
                 placeholder="Enter your password"
                 value={password}
@@ -114,7 +116,7 @@ export default function LoginPage() {
                 href="/auth/sign-up"
                 className="font-medium text-primary hover:underline"
               >
-                Sign up
+                Join free and get 10 points
               </Link>
             </p>
           </CardFooter>

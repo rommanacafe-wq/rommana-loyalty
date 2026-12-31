@@ -21,6 +21,7 @@ import {
   Check,
   QrCode,
   Phone,
+  Mail,
   CalendarDays,
   CreditCard,
 } from 'lucide-react'
@@ -41,6 +42,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phone, setPhone] = useState('')
@@ -73,6 +75,7 @@ export default function ProfilePage() {
         setPhone(data.phone || '')
         setBirthday(data.birthday || '')
       }
+      setEmail(user.email || '')
 
       setLoading(false)
     }
@@ -86,6 +89,7 @@ export default function ProfilePage() {
 
     setSaving(true)
     setSaved(false)
+    setSaveFailed(false)
 
     const { error } = await supabase
       .from('profiles')
@@ -94,13 +98,14 @@ export default function ProfilePage() {
         last_name: lastName,
         phone: phone || null,
         birthday: birthday || null,
-        email,
       })
       .eq('id', profile.id)
 
     setSaving(false)
 
-    if (!error) {
+    if (error) {
+      setSaveFailed(true)
+    } else {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
       router.refresh()
@@ -250,16 +255,19 @@ export default function ProfilePage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email" className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-[#620b0b]" />
+                      <Mail className="h-4 w-4 text-[#620b0b]" />
                       Email Address
                     </Label>
                     <Input
                       id="email"
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="rounded-2xl border-[#620b0b]/15 bg-white"
+                      readOnly
+                      className="rounded-2xl border-[#620b0b]/15 bg-[#f3eee8]"
                     />
+                    <p className="text-xs text-[#4d3f38]">
+                      You log in with this email. To change it, ask us at the café.
+                    </p>
                   </div>
 
                   <div className="space-y-2">
@@ -312,6 +320,11 @@ export default function ProfilePage() {
                         'Save Changes'
                       )}
                     </Button>
+                    {saveFailed && (
+                      <p role="alert" className="text-sm font-medium text-[#620b0b]">
+                        That didn&apos;t save. Please try again.
+                      </p>
+                    )}
                   </div>
                 </form>
               </CardContent>
