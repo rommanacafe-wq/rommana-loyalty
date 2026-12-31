@@ -26,7 +26,6 @@ const sections: { title: string; items: string[] }[] = [
     title: 'Who helps us run it',
     items: [
       'Supabase stores the data and Vercel hosts the website. Both may store or process it in the United States.',
-      'Make helps us keep our own café records up to date.',
       'Google Firebase and Apple deliver notifications if you turn them on.',
       'If you add your card to Google Wallet, Google receives your name, loyalty code and points. An Apple Wallet card is saved to your device.',
     ],
