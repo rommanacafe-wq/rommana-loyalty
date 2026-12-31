@@ -94,7 +94,7 @@ export function AnnouncementForm() {
       <div className="mx-auto max-w-2xl space-y-6">
         <div>
           <a href="/dashboard" className="inline-flex min-h-11 items-center font-medium text-[#620b0b]">
-            &larr; Staff dashboard
+            &larr; Home
           </a>
           <h1 className="mt-2 text-3xl font-semibold">Send an announcement</h1>
           <p className="mt-2 text-[#4d3f38]">
