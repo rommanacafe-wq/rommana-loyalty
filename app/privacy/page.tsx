@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-export const metadata: Metadata = { title: 'Privacy policy - Rommana Rewards' }
+export const metadata: Metadata = { title: 'Privacy policy - Rommana Café' }
 
 const sections: { title: string; items: string[] }[] = [
   {
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl font-semibold">Privacy policy</h1>
           <p className="mt-3">
             This explains how Rommana Café, in Kitchener, Ontario, handles your information in the
-            Rommana Rewards website and app.
+            Rommana Rewards website and the Rommana Café app.
           </p>
         </div>
 

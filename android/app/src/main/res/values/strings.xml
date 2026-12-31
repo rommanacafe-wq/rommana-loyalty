@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Rommana Rewards</string>
-    <string name="title_activity_main">Rommana Rewards</string>
+    <string name="app_name">Rommana Café</string>
+    <string name="title_activity_main">Rommana Café</string>
     <string name="package_name">ca.rommana.rewards</string>
     <string name="custom_url_scheme">ca.rommana.rewards</string>
 </resources>
