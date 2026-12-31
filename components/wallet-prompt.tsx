@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { Wallet } from 'lucide-react'
 import {
   Dialog,
@@ -102,10 +103,17 @@ export function WalletPrompt({ google, apple }: { google: boolean; apple: boolea
         <a
           href="/api/wallet/google"
           onClick={(event) => handleAdd(event, 'google')}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-black px-5 py-3 font-medium text-white transition hover:opacity-90"
+          className="-mx-1 block max-w-80 py-2 transition hover:opacity-90 sm:mx-auto sm:w-full"
         >
-          <Wallet className="h-5 w-5" />
-          Add to Google Wallet
+          {/* Google's own artwork. Its rules don't allow changing the shape, colours or text. */}
+          <Image
+            src="/add-to-google-wallet.png"
+            alt="Add to Google Wallet"
+            width={1658}
+            height={302}
+            sizes="320px"
+            className="h-auto w-full"
+          />
         </a>
       )}
     </div>

@@ -105,15 +105,15 @@ export default async function DashboardPage() {
                   <p className="text-xs uppercase tracking-[0.25em] text-white/70">
                     Member Card
                   </p>
-                  <h2 className="text-2xl font-semibold text-white md:text-3xl">
+                  <h2 className="text-xl font-semibold text-white sm:text-2xl md:text-3xl">
                     Rommana Rewards
                   </h2>
                 </div>
 
-                <div className="rounded-3xl bg-white p-3 shadow-sm">
+                <div className="shrink-0 rounded-3xl bg-white p-3 shadow-sm">
                   <QRCode
                     value={`userId=${user.id}&code=${loyaltyCode}`}
-                    size={132}
+                    size={120}
                     bgColor="#FFFFFF"
                     fgColor="#620b0b"
                   />
