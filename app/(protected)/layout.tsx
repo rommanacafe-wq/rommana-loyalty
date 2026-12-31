@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { canSendAnnouncements } from '@/lib/announcement-access'
 import { NavHeader } from '@/components/nav-header'
 
 export default async function ProtectedLayout({
@@ -28,13 +29,15 @@ export default async function ProtectedLayout({
     .eq('user_id', user.id)
     .maybeSingle()
 
+  const canAnnounce = await canSendAnnouncements(supabase, user.id)
+
   const userName = profile
     ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || user.email
     : user.email
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <NavHeader userName={userName} isStaff={!!staffUser} />
+      <NavHeader userName={userName} isStaff={!!staffUser} canAnnounce={canAnnounce} />
       <main className="flex-1">{children}</main>
     </div>
   )

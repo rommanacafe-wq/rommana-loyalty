@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { LayoutDashboard, Gift, History, ScanLine, User, LogOut } from 'lucide-react'
+import { LayoutDashboard, Gift, History, Megaphone, ScanLine, User, LogOut } from 'lucide-react'
 import { disablePush } from '@/lib/native-app'
 import { cn } from '@/lib/utils'
 import { RommanaRound } from '@/components/rommana-round'
@@ -20,9 +20,10 @@ import { RommanaRound } from '@/components/rommana-round'
 interface NavHeaderProps {
   userName?: string
   isStaff?: boolean
+  canAnnounce?: boolean
 }
 
-export function NavHeader({ userName, isStaff }: NavHeaderProps) {
+export function NavHeader({ userName, isStaff, canAnnounce }: NavHeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -119,6 +120,14 @@ export function NavHeader({ userName, isStaff }: NavHeaderProps) {
                   Profile
                 </Link>
               </DropdownMenuItem>
+              {canAnnounce && (
+                <DropdownMenuItem asChild>
+                  <Link href="/staff/announcements" className="cursor-pointer">
+                    <Megaphone className="mr-2 h-4 w-4" />
+                    Send an announcement
+                  </Link>
+                </DropdownMenuItem>
+              )}
               {isStaff && (
                 <DropdownMenuItem asChild>
                   <Link href="/staff" className="cursor-pointer">

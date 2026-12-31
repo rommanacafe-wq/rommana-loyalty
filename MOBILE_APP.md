@@ -43,7 +43,7 @@ In GitHub, open Actions, pick a build and choose Run workflow.
 
 ## Announcements
 
-Staff send them at `/staff/announcements`. They only reach customers who ticked
+People listed in the `announcement_admins` table send them at `/staff/announcements`. Other staff can't. They only reach customers who ticked
 "café news and offers" in the app.
 
 ## Store listing links

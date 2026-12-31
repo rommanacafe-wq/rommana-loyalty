@@ -7,6 +7,7 @@ import { BirthdayBanner } from '@/components/birthday-banner'
 import { HideInApp } from '@/components/hide-in-app'
 import { PushSettings } from '@/components/push-settings'
 import { WalletPrompt } from '@/components/wallet-prompt'
+import { canSendAnnouncements } from '@/lib/announcement-access'
 import { availableWallets } from '@/lib/wallet/config'
 import { isBirthdayToday, torontoDayNumber, torontoToday } from '@/lib/toronto'
 import { DailyWord } from '@/components/daily-word'
@@ -35,6 +36,8 @@ export default async function DashboardPage() {
   .select('user_id')
   .eq('user_id', user.id)
   .maybeSingle()
+
+  const canAnnounce = await canSendAnnouncements(supabase, user.id)
 
   const firstName = profile?.first_name || ''
   const lastName = profile?.last_name || ''
@@ -223,6 +226,15 @@ export default async function DashboardPage() {
                   <ArrowRight className="h-4 w-4 text-[#620b0b]" />
                 </Link>
                 </HideInApp>
+                {canAnnounce && (
+                  <Link
+                    href="/staff/announcements"
+                    className="inline-flex items-center justify-between rounded-2xl border border-[#620b0b]/10 bg-[#620b0b] px-4 py-4 transition hover:bg-[#4d0909]"
+                  >
+                    <span className="font-medium text-white">Send an announcement</span>
+                    <ArrowRight className="h-4 w-4 text-white" />
+                  </Link>
+                )}
                 {isStaff && (
   <Link
     href="/staff"

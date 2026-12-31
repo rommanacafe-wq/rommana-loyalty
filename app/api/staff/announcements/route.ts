@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { requireStaff } from '@/lib/require-staff'
+import { canSendAnnouncements } from '@/lib/announcement-access'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isPushConfigured, sendAnnouncement, sendPush } from '@/lib/push'
 import { MAX_BODY, MAX_TITLE } from '@/lib/announcements'
@@ -9,9 +9,20 @@ export const maxDuration = 60
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+async function getSender() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  return user && (await canSendAnnouncements(supabase, user.id)) ? user : null
+}
+
+const notAllowed = () =>
+  NextResponse.json({ error: 'This account can\'t send announcements.' }, { status: 403 })
+
 export async function GET() {
-  const denied = await requireStaff()
-  if (denied) return denied
+  if (!(await getSender())) return notAllowed()
 
   const admin = createAdminClient()
   const [phones, recent] = await Promise.all([
@@ -40,8 +51,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const denied = await requireStaff()
-    if (denied) return denied
+    const user = await getSender()
+    if (!user) return notAllowed()
 
     if (!isPushConfigured()) {
       return NextResponse.json({ error: 'Notifications are not set up yet.' }, { status: 503 })
@@ -57,12 +68,6 @@ export async function POST(req: Request) {
         { status: 400 }
       )
     }
-
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     if (input.test === true) {
       const reached = await sendPush(user.id, { title, body })
