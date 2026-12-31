@@ -5,15 +5,22 @@ export function pem(value: string | undefined) {
   return value?.replace(/\\n/g, '\n').trim()
 }
 
+// Rommana Café's Google Wallet account. Not a secret: it appears in every saved card.
+const GOOGLE_ISSUER_ID = '3388000000023282815'
+
+// Until Google grants publishing access, only its test users can save a card,
+// so only staff see the button. Set to true once Google approves.
+const GOOGLE_WALLET_PUBLIC = false
+
 export function googleWalletConfig() {
-  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID?.trim()
+  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID?.trim() || GOOGLE_ISSUER_ID
   // Uses the notifications service account unless the wallet has its own.
   // Email and key must come from the same account.
   const source = process.env.GOOGLE_WALLET_PRIVATE_KEY ? 'GOOGLE_WALLET' : 'FIREBASE'
   const clientEmail = process.env[`${source}_CLIENT_EMAIL`]?.trim()
   const privateKey = pem(process.env[`${source}_PRIVATE_KEY`])
 
-  return issuerId && clientEmail && privateKey ? { issuerId, clientEmail, privateKey } : null
+  return clientEmail && privateKey ? { issuerId, clientEmail, privateKey } : null
 }
 
 export function appleWalletConfig() {
@@ -37,6 +44,9 @@ export function appleWalletConfig() {
     : null
 }
 
-export function availableWallets() {
-  return { google: !!googleWalletConfig(), apple: !!appleWalletConfig() }
+export function availableWallets(isStaff: boolean) {
+  return {
+    google: (GOOGLE_WALLET_PUBLIC || isStaff) && !!googleWalletConfig(),
+    apple: !!appleWalletConfig(),
+  }
 }
