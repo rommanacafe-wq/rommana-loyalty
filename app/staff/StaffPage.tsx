@@ -608,7 +608,12 @@ async function handleRedeemPointsReward(reward: RewardCatalogItem) {
           : prev
       )
 
-      setPointsMessage(`✅ Added ${data.pointsAdded} points`)
+      setPointsMessage(
+        data.tatreezTreat
+          ? `✅ Added ${data.pointsAdded} points. They finished their tatreez pattern and earned a ${data.tatreezTreat.toLowerCase()}!`
+          : `✅ Added ${data.pointsAdded} points`
+      )
+      if (data.tatreezTreat) await fetchCustomerRewards(customer.id)
       setAmountSpent('')
     } catch (error) {
       console.error('Add points error:', error)

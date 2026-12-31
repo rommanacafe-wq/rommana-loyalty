@@ -2,7 +2,8 @@ import { NextResponse, after } from 'next/server'
 import { requireStaff } from '@/lib/require-staff'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { syncGoogleWalletPoints } from '@/lib/wallet/google'
-import { pushPointsEarned } from '@/lib/push'
+import { pushPointsEarned, sendPush } from '@/lib/push'
+import { giveTreatIfFinished } from '@/lib/tatreez-visits'
 
 export async function POST(req: Request) {
   try {
@@ -61,16 +62,24 @@ export async function POST(req: Request) {
     const newBalance =
       updatedProfile?.points_balance ?? Number(profile.points_balance || 0) + pointsToAdd
 
+    const tatreezTreat = await giveTreatIfFinished(userId)
+
     after(() =>
       Promise.all([
         syncGoogleWalletPoints(userId),
         pushPointsEarned(userId, pointsToAdd, newBalance),
+        tatreezTreat &&
+          sendPush(userId, {
+            title: 'Mabrouk! Your tatreez is finished',
+            body: `You earned a ${tatreezTreat.toLowerCase()}. Show your card to use it.`,
+          }),
       ])
     )
 
     return NextResponse.json({
       success: true,
       pointsAdded: pointsToAdd,
+      tatreezTreat,
       newPointsBalance: newBalance,
       newTotalPointsEarned:
         updatedProfile?.total_points_earned ??

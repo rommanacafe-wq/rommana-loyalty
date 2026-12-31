@@ -1,0 +1,25 @@
+type Word = { arabic: string; say: string; meaning: string; others: [string, string]; fact: string }
+
+export const WORDS: Word[] = [
+  { arabic: 'رُمّان', say: 'rum-maan', meaning: 'Pomegranate', others: ['Coffee', 'Olives'], fact: 'It’s where our name comes from.' },
+  { arabic: 'قهوة', say: 'qah-wa', meaning: 'Coffee', others: ['Tea', 'Bread'], fact: 'Arabic coffee is often made with cardamom.' },
+  { arabic: 'زعتر', say: 'zaa-tar', meaning: 'Thyme', others: ['Sugar', 'Mint'], fact: 'It’s the heart of a good manaeesh.' },
+  { arabic: 'أهلاً', say: 'ah-lan', meaning: 'Welcome', others: ['Goodbye', 'Thank you'], fact: 'You’ll hear it when you walk in.' },
+  { arabic: 'زيتون', say: 'zay-toon', meaning: 'Olives', others: ['Dates', 'Figs'], fact: 'Olive trees are a symbol of Palestine.' },
+  { arabic: 'شاي', say: 'shaay', meaning: 'Tea', others: ['Water', 'Milk'], fact: 'Try it with fresh mint.' },
+  { arabic: 'تطريز', say: 'tat-reez', meaning: 'Embroidery', others: ['Music', 'Baking'], fact: 'You’re sewing yours on this page.' },
+  { arabic: 'خبز', say: 'khubz', meaning: 'Bread', others: ['Cheese', 'Rice'], fact: 'Best shared while it’s warm.' },
+  { arabic: 'شكراً', say: 'shuk-ran', meaning: 'Thank you', others: ['Please', 'Good night'], fact: 'Try it at the counter.' },
+  { arabic: 'برتقال', say: 'bur-tu-qaal', meaning: 'Orange', others: ['Apple', 'Grapes'], fact: 'Jaffa is famous for its oranges.' },
+  { arabic: 'بيت', say: 'bayt', meaning: 'Home', others: ['Street', 'Garden'], fact: 'We hope Rommana feels like one.' },
+  { arabic: 'نعناع', say: 'na-naa', meaning: 'Mint', others: ['Sage', 'Thyme'], fact: 'It’s lovely in tea.' },
+  { arabic: 'كنافة', say: 'ku-naa-fa', meaning: 'A sweet cheese pastry', others: ['A bean soup', 'A salad'], fact: 'Nablus is famous for it.' },
+  { arabic: 'صباح الخير', say: 'sa-baah al-khayr', meaning: 'Good morning', others: ['Good night', 'Welcome'], fact: 'The reply is sabaah an-noor.' },
+  { arabic: 'هيل', say: 'hayl', meaning: 'Cardamom', others: ['Cinnamon', 'Salt'], fact: 'It gives Arabic coffee its scent.' },
+  { arabic: 'عائلة', say: 'aa-i-la', meaning: 'Family', others: ['Friend', 'Guest'], fact: 'Rommana is run by one.' },
+  { arabic: 'سكر', say: 'suk-kar', meaning: 'Sugar', others: ['Honey', 'Flour'], fact: 'The English word came from the Arabic one.' },
+  { arabic: 'ليمون', say: 'lay-moon', meaning: 'Lemon', others: ['Orange', 'Pomegranate'], fact: 'It sounds a lot like the English.' },
+  { arabic: 'مناقيش', say: 'ma-naa-eesh', meaning: 'Flatbreads with toppings', others: ['Cookies', 'Stuffed peppers'], fact: 'Za’atar is the classic topping.' },
+  { arabic: 'قمر', say: 'qa-mar', meaning: 'Moon', others: ['Sun', 'Star'], fact: 'Calling someone a moon means they’re beautiful.' },
+  { arabic: 'ماء', say: 'maa', meaning: 'Water', others: ['Juice', 'Milk'], fact: 'It’s often served beside coffee.' },
+]
