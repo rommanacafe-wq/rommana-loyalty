@@ -4,48 +4,48 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: 36 33% 96%;
-  --foreground: 20 20% 16%;
+  --background: hsl(36 33% 96%);
+  --foreground: hsl(20 20% 16%);
 
-  --card: 0 0% 100%;
-  --card-foreground: 20 20% 16%;
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(20 20% 16%);
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 20 20% 16%;
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(20 20% 16%);
 
-  --primary: 0 80% 21%;
-  --primary-foreground: 36 33% 96%;
+  --primary: hsl(0 80% 21%);
+  --primary-foreground: hsl(36 33% 96%);
 
-  --secondary: 38 39% 61%;
-  --secondary-foreground: 20 20% 16%;
+  --secondary: hsl(38 39% 61%);
+  --secondary-foreground: hsl(20 20% 16%);
 
-  --muted: 36 20% 92%;
-  --muted-foreground: 20 10% 35%;
+  --muted: hsl(36 20% 92%);
+  --muted-foreground: hsl(20 10% 35%);
 
-  --accent: 38 39% 61%;
-  --accent-foreground: 20 20% 16%;
+  --accent: hsl(38 39% 61%);
+  --accent-foreground: hsl(20 20% 16%);
 
-  --destructive: 0 65% 45%;
-  --destructive-foreground: 36 33% 96%;
+  --destructive: hsl(0 65% 45%);
+  --destructive-foreground: hsl(36 33% 96%);
 
-  --border: 30 20% 85%;
-  --input: 30 20% 85%;
-  --ring: 0 80% 21%;
+  --border: hsl(30 20% 85%);
+  --input: hsl(30 20% 85%);
+  --ring: hsl(0 80% 21%);
 
-  --chart-1: 0 80% 21%;
-  --chart-2: 38 39% 61%;
-  --chart-3: 20 20% 16%;
-  --chart-4: 36 20% 92%;
-  --chart-5: 30 20% 85%;
+  --chart-1: hsl(0 80% 21%);
+  --chart-2: hsl(38 39% 61%);
+  --chart-3: hsl(20 20% 16%);
+  --chart-4: hsl(36 20% 92%);
+  --chart-5: hsl(30 20% 85%);
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 20 20% 16%;
-  --sidebar-primary: 0 80% 21%;
-  --sidebar-primary-foreground: 36 33% 96%;
-  --sidebar-accent: 36 20% 92%;
-  --sidebar-accent-foreground: 20 20% 16%;
-  --sidebar-border: 30 20% 85%;
-  --sidebar-ring: 0 80% 21%;
+  --sidebar: hsl(0 0% 100%);
+  --sidebar-foreground: hsl(20 20% 16%);
+  --sidebar-primary: hsl(0 80% 21%);
+  --sidebar-primary-foreground: hsl(36 33% 96%);
+  --sidebar-accent: hsl(36 20% 92%);
+  --sidebar-accent-foreground: hsl(20 20% 16%);
+  --sidebar-border: hsl(30 20% 85%);
+  --sidebar-ring: hsl(0 80% 21%);
 
   --radius: 1rem;
 }
