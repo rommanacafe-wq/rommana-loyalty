@@ -5,6 +5,10 @@ import { Gift, ArrowRight, Download } from 'lucide-react'
 import QRCode from 'react-qr-code'
 import { BirthdayBanner } from '@/components/birthday-banner'
 import { RommanaRound } from '@/components/rommana-round'
+import { HideInApp } from '@/components/hide-in-app'
+import { PushSettings } from '@/components/push-settings'
+import { WalletPrompt } from '@/components/wallet-prompt'
+import { availableWallets } from '@/lib/wallet/config'
 import AnniversaryGiveawayBanner from '@/components/AnniversaryGiveawayBanner'
 
 export default async function DashboardPage() {
@@ -192,6 +196,9 @@ export default async function DashboardPage() {
               </div>
             </div>
 
+            <WalletPrompt {...availableWallets()} />
+            <PushSettings onlyWhenOff />
+
             <div className="rommana-card rounded-3xl p-6">
               <p className="text-sm uppercase tracking-[0.18em] text-[#620b0b]/70">
                 Quick Actions
@@ -214,6 +221,7 @@ export default async function DashboardPage() {
                   <ArrowRight className="h-4 w-4 text-[#620b0b]" />
                 </Link>
 
+                <HideInApp>
                 <Link
                   href="/install"
                   className="inline-flex items-center justify-between rounded-2xl border border-[#620b0b]/10 bg-white px-4 py-4 transition hover:bg-[#f8f5f0]"
@@ -233,9 +241,11 @@ export default async function DashboardPage() {
     <ArrowRight className="h-4 w-4 text-white" />
   </Link>
 )}
+                </HideInApp>
               </div>
             </div>
 
+            <HideInApp>
             <div className="rounded-3xl border border-[#620b0b]/10 bg-[#fffdf9] p-6 shadow-sm">
               <div className="flex items-start gap-3">
                 <Gift className="mt-0.5 h-5 w-5 text-[#620b0b]" />
@@ -247,6 +257,7 @@ export default async function DashboardPage() {
                 </div>
               </div>
             </div>
+            </HideInApp>
           </div>
         </section>
       </div>

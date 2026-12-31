@@ -74,7 +74,9 @@ export function RewardCard({ reward, userPoints, userId }: RewardCardProps) {
       return
     }
 
-  
+    // Refresh the points on the customer's wallet card, if they have one.
+    fetch('/api/wallet/sync', { method: 'POST' }).catch(() => {})
+
     setLoading(false)
     setSuccess(true)
     setRedemptionCode(code)

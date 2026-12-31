@@ -14,3 +14,14 @@ next.user-config.*
 node_modules
 .next/
 .DS_Store
+
+# Native builds
+tsconfig.tsbuildinfo
+*.keystore
+*.jks
+*.p8
+*.p12
+
+# Firebase settings are added by the build
+google-services.json
+GoogleService-Info.plist

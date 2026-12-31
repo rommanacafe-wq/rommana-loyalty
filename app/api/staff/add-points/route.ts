@@ -1,6 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { requireStaff } from '@/lib/require-staff'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { syncGoogleWalletPoints } from '@/lib/wallet/google'
+import { pushPointsEarned } from '@/lib/push'
 
 export async function POST(req: Request) {
   try {
@@ -56,12 +58,20 @@ export async function POST(req: Request) {
       console.error('Points added, but reading the new balance failed:', balanceError)
     }
 
+    const newBalance =
+      updatedProfile?.points_balance ?? Number(profile.points_balance || 0) + pointsToAdd
+
+    after(() =>
+      Promise.all([
+        syncGoogleWalletPoints(userId),
+        pushPointsEarned(userId, pointsToAdd, newBalance),
+      ])
+    )
+
     return NextResponse.json({
       success: true,
       pointsAdded: pointsToAdd,
-      newPointsBalance:
-        updatedProfile?.points_balance ??
-        Number(profile.points_balance || 0) + pointsToAdd,
+      newPointsBalance: newBalance,
       newTotalPointsEarned:
         updatedProfile?.total_points_earned ??
         Number(profile.total_points_earned || 0) + pointsToAdd,

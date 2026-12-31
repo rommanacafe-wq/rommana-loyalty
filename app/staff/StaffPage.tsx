@@ -630,7 +630,12 @@ setVisibleRedemptions(5)
             <p className="mt-2 text-sm text-[#4d3f38]">
               Scan customer QR codes, look up by loyalty code or first name, add points, or redeem rewards.
             </p>
-            
+            <a
+              href="/staff/announcements"
+              className="mt-4 inline-flex min-h-11 items-center rounded-2xl border border-[#620b0b]/15 px-5 py-2 font-medium text-[#620b0b]"
+            >
+              Send an announcement
+            </a>
           </div>
           
         </div>

@@ -1,6 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { requireStaff } from '@/lib/require-staff'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { syncGoogleWalletPoints } from '@/lib/wallet/google'
+import { sendPush } from '@/lib/push'
 
 export async function POST(req: Request) {
   try {
@@ -97,9 +99,21 @@ export async function POST(req: Request) {
       .eq('id', userId)
       .single()
 
+    const newBalance = Number(updatedProfile?.points_balance ?? currentPoints - cost)
+
+    after(() =>
+      Promise.all([
+        syncGoogleWalletPoints(userId),
+        sendPush(userId, {
+          title: `Enjoy your ${reward.title}!`,
+          body: `You used ${cost} points. Your balance is ${newBalance}.`,
+        }),
+      ])
+    )
+
     return NextResponse.json({
       success: true,
-      newPointsBalance: Number(updatedProfile?.points_balance ?? currentPoints - cost),
+      newPointsBalance: newBalance,
       pointsDeducted: cost,
       rewardTitle: reward.title,
     })
