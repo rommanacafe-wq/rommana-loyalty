@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 const config: CapacitorConfig = {
   // Permanent once the app is in the stores. Do not change.
   appId: 'ca.rommana.rewards',
-  appName: 'Rommana Rewards',
+  appName: 'Rommana Café',
   webDir: 'mobile-shell',
   backgroundColor: '#f8f5f0',
   server: {

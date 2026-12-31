@@ -1,4 +1,4 @@
-# Rommana Rewards phone app
+# Rommana Café phone app
 
 The iPhone and Android apps open the live website and add notifications and wallet cards.
 Website changes reach the app right away. Only changes to `ios/`, `android/`,

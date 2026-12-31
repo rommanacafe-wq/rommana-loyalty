@@ -75,7 +75,7 @@ export function PushSettings({ onlyWhenOff = false }: { onlyWhenOff?: boolean })
           <p className="font-medium text-[#2f241f]">Notifications</p>
           <p className="mt-1 text-sm text-[#4d3f38]">
             {status === 'blocked'
-              ? "Notifications are blocked. To turn them on, open your phone's settings and allow them for Rommana Rewards."
+              ? "Notifications are blocked. To turn them on, open your phone's settings and allow them for Rommana Café."
               : status === 'on'
                 ? "You'll hear when you earn points or unlock a reward."
                 : 'Get told when you earn points or unlock a reward.'}
