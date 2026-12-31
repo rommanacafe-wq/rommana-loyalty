@@ -70,8 +70,8 @@ export async function POST(req: Request) {
         pushPointsEarned(userId, pointsToAdd, newBalance),
         tatreezTreat &&
           sendPush(userId, {
-            title: 'Mabrouk! Your tatreez is finished',
-            body: `You earned a ${tatreezTreat.toLowerCase()}. Show your card to use it.`,
+            title: 'Your last stitch is ready',
+            body: `Open the app to finish your tatreez. You earned a ${tatreezTreat.toLowerCase()}!`,
           }),
       ])
     )
