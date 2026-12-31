@@ -69,6 +69,17 @@ export async function openWalletInApp(wallet: 'apple' | 'google') {
   if (!res.ok) throw new Error('Could not create the card')
 
   const { url } = await res.json()
+  await openInAppBrowser(url)
+}
+
+export async function openInAppBrowser(url: string) {
   const { Browser } = await import('@capacitor/browser')
   await Browser.open({ url })
+}
+
+export async function closeInAppBrowser() {
+  if (!isNativeApp()) return
+  const { Browser } = await import('@capacitor/browser')
+  // Android can't close it from here, so customers there close it themselves.
+  await Browser.close().catch(() => {})
 }

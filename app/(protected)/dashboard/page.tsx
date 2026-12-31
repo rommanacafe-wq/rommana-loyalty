@@ -7,6 +7,7 @@ import { BirthdayBanner } from '@/components/birthday-banner'
 import { HideInApp } from '@/components/hide-in-app'
 import { PushSettings } from '@/components/push-settings'
 import { WalletPrompt } from '@/components/wallet-prompt'
+import { canSeeOrdering, getPickupMode } from '@/lib/pickup/access'
 import { canSendAnnouncements } from '@/lib/announcement-access'
 import { availableWallets } from '@/lib/wallet/config'
 import { isBirthdayToday, torontoDayNumber, torontoToday } from '@/lib/toronto'
@@ -38,6 +39,8 @@ export default async function DashboardPage() {
   .maybeSingle()
 
   const canAnnounce = await canSendAnnouncements(supabase, user.id)
+
+  const canOrder = canSeeOrdering(await getPickupMode(), !!isStaff)
 
   const firstName = profile?.first_name || ''
   const lastName = profile?.last_name || ''
@@ -91,6 +94,16 @@ export default async function DashboardPage() {
             userId={user.id}
             hasClaimedThisYear={hasClaimedThisYear}
           />
+        )}
+
+        {canOrder && (
+          <Link
+            href="/order"
+            className="flex min-h-14 items-center justify-between rounded-2xl bg-[#620b0b] px-6 py-4 text-lg font-medium text-white transition hover:bg-[#4d0909]"
+          >
+            Order for pickup
+            <ArrowRight className="h-5 w-5" />
+          </Link>
         )}
 
         <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">

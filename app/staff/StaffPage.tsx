@@ -660,6 +660,12 @@ setVisibleRedemptions(5)
             <p className="mt-2 text-sm text-[#4d3f38]">
               Find a customer, then add points or redeem a reward.
             </p>
+            <Link
+              href="/staff/orders"
+              className="mt-4 inline-flex min-h-11 items-center rounded-2xl border border-[#620b0b]/15 px-5 font-medium text-[#620b0b]"
+            >
+              Pickup orders
+            </Link>
           </div>
           
         </div>
