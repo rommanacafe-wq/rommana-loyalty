@@ -2,11 +2,18 @@ import Link from 'next/link'
 import { Coffee, Gift, Star, Cake, ArrowRight } from 'lucide-react'
 import { RommanaRound } from '@/components/rommana-round'
 
+const footerLinks = [
+  { label: 'Directions', href: 'https://www.google.com/maps/search/?api=1&query=Rommana+Cafe+569+Lancaster+St+W+Kitchener' },
+  { label: 'Order online', href: 'https://rommanacafe.square.site' },
+  { label: 'Instagram', href: 'https://www.instagram.com/rommana.cafe' },
+  { label: 'Privacy', href: '/privacy' },
+]
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#f8f5f0] text-[#2f241f]">
       <header className="border-b border-[#620b0b]/15 bg-[#fffdf9]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
           {/* Logo Section */}
           <div className="flex items-center gap-3">
   <div className="rounded-xl bg-[#620B0B] p-2 shadow-sm">
@@ -14,8 +21,10 @@ export default function LandingPage() {
             </div>
 
             <div>
-              <p className="font-serif text-2xl font-semibold">Rommana Cafe</p>
-              <p className="text-xs uppercase tracking-[0.18em] text-[#620b0b]/65">
+              <p className="whitespace-nowrap font-serif text-lg font-semibold sm:text-2xl">
+                Rommana Café
+              </p>
+              <p className="hidden text-xs uppercase tracking-[0.18em] text-[#620b0b]/65 sm:block">
                 Café Rewards
               </p>
             </div>
@@ -24,13 +33,13 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/auth/login"
-              className="rounded-2xl border border-[#620b0b]/20 bg-white px-5 py-2.5 font-medium text-[#620b0b] transition hover:bg-[#f8f5f0]"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-2xl border border-[#620b0b]/20 bg-white px-4 font-medium text-[#620b0b] transition hover:bg-[#f8f5f0] sm:px-5"
             >
               Sign In
             </Link>
             <Link
               href="/auth/sign-up"
-              className="rounded-2xl bg-[#620b0b] px-5 py-2.5 font-medium text-[#f8f5f0] shadow-md transition hover:opacity-95"
+              className="hidden min-h-11 items-center whitespace-nowrap rounded-2xl bg-[#620b0b] px-5 font-medium text-[#f8f5f0] shadow-md transition hover:opacity-95 sm:inline-flex"
             >
               Join Free
             </Link>
@@ -58,6 +67,13 @@ export default function LandingPage() {
               and the craft of every cup.
             </p>
 
+            <Link
+              href="/auth/sign-up"
+              className="inline-flex min-h-12 items-center rounded-2xl bg-[#620b0b] px-6 py-3 font-medium text-[#f8f5f0] shadow-md transition hover:opacity-95"
+            >
+              Join Free and Get 10 Points
+            </Link>
+
             <p className="arabic-hero mt-6 text-[#620b0b]/90">أهلاً وسهلاً</p>
 
             <div className="mt-4 h-[2px] w-16 rounded-full bg-[#c8a96b]" />
@@ -78,8 +94,8 @@ export default function LandingPage() {
           </h2>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-[#4d3f38] md:text-xl">
-            Join Rommana Rewards and turn your daily coffee ritual into free drinks,
-            pastries, and exclusive perks. Earn 1 point for every $1 spent.
+            Join free and start with <strong>10 points</strong>. Earn 1 point for every $1 you
+            spend, then trade them for drinks, pastries and money off.
           </p>
 
           <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
@@ -87,7 +103,7 @@ export default function LandingPage() {
               href="/auth/sign-up"
               className="inline-flex items-center justify-center rounded-2xl bg-[#620b0b] px-8 py-4 text-base font-medium text-[#f8f5f0] shadow-lg transition hover:opacity-95"
             >
-              Start Earning Points
+              Join and Get 10 Points
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
 
@@ -166,19 +182,19 @@ export default function LandingPage() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rommana-card rounded-3xl p-6 text-center">
               <Coffee className="mx-auto h-10 w-10 text-[#620b0b]" />
-              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Free Coffee</h4>
+              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Free Coffee or Tea</h4>
               <p className="mt-2 text-3xl font-bold text-[#620b0b]">50 pts</p>
             </div>
 
             <div className="rommana-card rounded-3xl p-6 text-center">
               <Gift className="mx-auto h-10 w-10 text-[#620b0b]" />
-              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Free Pastry</h4>
+              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Fresh Pastry</h4>
               <p className="mt-2 text-3xl font-bold text-[#620b0b]">80 pts</p>
             </div>
 
             <div className="rommana-card rounded-3xl p-6 text-center">
               <Star className="mx-auto h-10 w-10 text-[#620b0b]" />
-              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Lunch Combo</h4>
+              <h4 className="mt-4 font-serif text-xl font-semibold text-[#2f241f]">Croissant or Manaeesh</h4>
               <p className="mt-2 text-3xl font-bold text-[#620b0b]">150 pts</p>
             </div>
 
@@ -192,11 +208,22 @@ export default function LandingPage() {
       </section>
 
       <footer className="border-t border-[#620b0b]/10 bg-[#fffdf9] px-6 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <span className="font-serif text-lg font-semibold text-[#2f241f]">Rommana</span>
-          <p className="text-sm text-[#4d3f38]">
-            Earn points. Redeem rewards. Enjoy every cup.
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center text-sm text-[#4d3f38] sm:flex-row sm:text-left">
+          <p>
+            <span className="block font-serif text-lg font-semibold text-[#2f241f]">Rommana Café</span>
+            569 Lancaster St W, Kitchener
           </p>
+          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-1">
+            {footerLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center font-medium text-[#620b0b] hover:underline"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </footer>
     </div>

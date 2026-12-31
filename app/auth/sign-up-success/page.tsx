@@ -1,33 +1,29 @@
 import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Coffee, Mail } from 'lucide-react'
 import { RommanaRound } from '@/components/rommana-round'
 
+// Only shown if email confirmation is switched on in Supabase.
 export default function SignUpSuccessPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-secondary/30 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-secondary/30 px-4">
       <Card className="w-full max-w-md text-center">
-        <CardHeader className="text-center">
-                    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary">
-
-          <div className="rounded-xl bg-[#620B0B] p-2 shadow-sm">
-          <RommanaRound size={80} variant="bare" />
+        <CardHeader>
+          <div className="mx-auto mb-4 rounded-xl bg-[#620B0B] p-2 shadow-sm">
+            <RommanaRound size={80} variant="bare" />
           </div>
-          </div>
-          <CardTitle className="text-2xl">Welcome to Rommana Rewards! </CardTitle>
-          <CardDescription>scan in store to start earning rewards
-          </CardDescription>
+          <CardTitle className="text-2xl">Welcome to Rommana Rewards!</CardTitle>
+          <CardDescription>Your first 10 points are waiting.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent>
           <p className="text-muted-foreground">
+            If we sent you an email, open it to confirm your account. Then sign in and show your
+            member card at the café.
           </p>
-          <div className="rounded-lg bg-secondary p-4">
-          </div>
         </CardContent>
-        <CardFooter className="flex flex-col gap-2">
-          <Button asChild variant="outline" className="w-full">
-            <Link href="/auth/login">Back to Sign In</Link>
+        <CardFooter>
+          <Button asChild className="w-full">
+            <Link href="/auth/login">Sign In</Link>
           </Button>
         </CardFooter>
       </Card>

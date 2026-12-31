@@ -10,19 +10,29 @@ export async function POST(req: Request) {
     const supabase = await createClient()
     const body = await req.json()
 
-    const search = String(body.search || body.firstName || '').trim()
+    // Every word must match something, so "Layla H" finds Layla Haddad.
+    // Commas, brackets, quotes and wildcards have special meaning in the filter below.
+    const words = String(body.search || body.firstName || '')
+      .replace(/[,()%*"\\]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean)
 
-    if (!search) {
+    if (words.length === 0) {
       return NextResponse.json({ error: 'Missing search term' }, { status: 400 })
     }
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('profiles')
       .select('id, first_name, last_name, email, points_balance, loyalty_code')
-      .or(
-        `first_name.ilike.%${search}%,last_name.ilike.%${search}%,email.ilike.%${search}%,loyalty_code.ilike.%${search}%`
-      )
       .limit(20)
+
+    for (const word of words) {
+      query = query.or(
+        `first_name.ilike.%${word}%,last_name.ilike.%${word}%,email.ilike.%${word}%,loyalty_code.ilike.%${word}%`
+      )
+    }
+
+    const { data, error } = await query
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })

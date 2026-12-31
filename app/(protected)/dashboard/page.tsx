@@ -4,12 +4,11 @@ import Link from 'next/link'
 import { Gift, ArrowRight, Download } from 'lucide-react'
 import QRCode from 'react-qr-code'
 import { BirthdayBanner } from '@/components/birthday-banner'
-import { RommanaRound } from '@/components/rommana-round'
 import { HideInApp } from '@/components/hide-in-app'
 import { PushSettings } from '@/components/push-settings'
 import { WalletPrompt } from '@/components/wallet-prompt'
 import { availableWallets } from '@/lib/wallet/config'
-import AnniversaryGiveawayBanner from '@/components/AnniversaryGiveawayBanner'
+import { isBirthdayToday, torontoToday } from '@/lib/toronto'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -41,36 +40,26 @@ export default async function DashboardPage() {
     profile?.loyalty_code || `RMNA-${user.id.slice(0, 8).toUpperCase()}`
   const points = profile?.points_balance || 0
 
-  const rewardGoal = 50
-  const progress = Math.min((points / rewardGoal) * 100, 100)
-  const pointsRemaining = Math.max(rewardGoal - points, 0)
+  const { data: rewards } = await supabase
+    .from('rewards')
+    .select('title, points_required')
+    .eq('is_active', true)
+    .order('points_required', { ascending: true })
 
-  const today = new Date()
-  const todayMonth = today.getMonth() + 1
-  const todayDay = today.getDate()
+  // The next reward they can't afford yet, and the best one they already can.
+  const nextReward = rewards?.find((reward) => reward.points_required > points)
+  const readyReward = rewards?.filter((reward) => reward.points_required <= points).at(-1)
+  const goal = nextReward?.points_required ?? readyReward?.points_required ?? 0
+  const progress = goal ? Math.min((points / goal) * 100, 100) : 0
 
-  const birthdayRaw = profile?.birthday ?? null
-  const birthdayString =
-    typeof birthdayRaw === 'string'
-      ? birthdayRaw
-      : birthdayRaw
-        ? String(birthdayRaw)
-        : null
-
-  const birthdayParts = birthdayString ? birthdayString.split('-') : null
-  const birthdayMonth =
-    birthdayParts && birthdayParts.length === 3 ? Number(birthdayParts[1]) : null
-  const birthdayDay =
-    birthdayParts && birthdayParts.length === 3 ? Number(birthdayParts[2]) : null
-
-  const isBirthday = birthdayMonth === todayMonth && birthdayDay === todayDay
+  const isBirthday = isBirthdayToday(profile?.birthday)
 
   const { data: existingBirthdayReward } = await supabase
     .from('user_rewards')
     .select('id')
     .eq('user_id', user.id)
     .eq('reward_type', 'birthday_drink')
-    .eq('reward_year', new Date().getFullYear())
+    .eq('reward_year', torontoToday().year)
     .maybeSingle()
 
   const hasClaimedThisYear = !!existingBirthdayReward
@@ -78,30 +67,11 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#f8f5f0] px-6 py-8 text-[#2f241f]">
       <div className="mx-auto max-w-7xl space-y-6">
-        <section>
-          <div className="tatreez-border rommana-card rounded-3xl p-6 md:p-8">
-            <div className="flex flex-col items-center gap-4 text-center">
-              <div className="rounded-xl bg-[#620B0B] p-2 shadow-sm">
-                <RommanaRound size={100} variant="bare" />
-              </div>
-
-              <p className="text-sm uppercase tracking-[0.2em] text-[#620b0b]/70">
-                Rommana Café Rewards
-              </p>
-
-              <h1 className="text-3xl font-semibold text-[#2f241f] md:text-4xl">
-                Your loyalty, rooted in every visit
-              </h1>
-
-              <p className="max-w-2xl text-sm text-[#4d3f38] md:text-base">
-                Track your points, unlock handcrafted rewards, and carry your Rommana
-                membership with you every time you stop by.
-              </p>
-
-              <p className="arabic-hero mt-6 text-[#620b0b]/90">أهلاً وسهلاً</p>
-              <div className="h-[2px] w-16 rounded-full bg-[#c8a96b]" />
-            </div>
-          </div>
+        <section className="text-center">
+          <p className="arabic-hero arabic-hero-small text-[#620b0b]/90">أهلاً وسهلاً</p>
+          <h1 className="mt-2 text-2xl font-semibold text-[#2f241f] md:text-3xl">
+            {firstName ? `Welcome, ${firstName}` : 'Welcome to Rommana'}
+          </h1>
         </section>
 
         {isBirthday && (
@@ -110,8 +80,6 @@ export default async function DashboardPage() {
             hasClaimedThisYear={hasClaimedThisYear}
           />
         )}
-
-        <AnniversaryGiveawayBanner />
 
         <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="rommana-premium relative overflow-hidden rounded-[32px] p-6 md:p-8">
@@ -133,7 +101,7 @@ export default async function DashboardPage() {
                 <div className="rounded-3xl bg-white p-3 shadow-sm">
                   <QRCode
                     value={`userId=${user.id}&code=${loyaltyCode}`}
-                    size={100}
+                    size={132}
                     bgColor="#FFFFFF"
                     fgColor="#620b0b"
                   />
@@ -160,11 +128,17 @@ export default async function DashboardPage() {
                   <p className="mt-1 text-5xl font-bold text-white">{points}</p>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-sm text-white/70">Next Reward</p>
-                  <p className="mt-1 text-lg font-medium text-white">Free Coffee</p>
-                  <p className="text-sm text-white/70">at 50 points</p>
-                </div>
+                {goal > 0 && (
+                  <div className="text-right">
+                    <p className="text-sm text-white/70">
+                      {nextReward ? 'Next Reward' : 'Ready to redeem'}
+                    </p>
+                    <p className="mt-1 text-lg font-medium text-white">
+                      {(nextReward ?? readyReward)?.title}
+                    </p>
+                    <p className="text-sm text-white/70">at {goal} points</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -176,7 +150,9 @@ export default async function DashboardPage() {
               </p>
 
               <h3 className="mt-2 text-2xl font-semibold text-[#2f241f]">
-                Free drink at 50 points
+                {nextReward
+                  ? `${nextReward.points_required - points} points to ${nextReward.title}`
+                  : 'You can redeem any reward'}
               </h3>
 
               <div className="mt-5 h-4 w-full overflow-hidden rounded-full bg-[#eadfd6]">
@@ -187,12 +163,14 @@ export default async function DashboardPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-4">
-                <p className="text-sm text-[#4d3f38]">{points}/50 points</p>
-                <p className="text-sm font-medium text-[#620b0b]">
-                  {pointsRemaining > 0
-                    ? `${pointsRemaining} points left`
-                    : 'Reward unlocked'}
+                <p className="text-sm text-[#4d3f38]">
+                  {points}/{goal} points
                 </p>
+                {readyReward && (
+                  <Link href="/rewards" className="text-sm font-medium text-[#620b0b] underline">
+                    {readyReward.title} is ready
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -232,6 +210,7 @@ export default async function DashboardPage() {
                   </span>
                   <ArrowRight className="h-4 w-4 text-[#620b0b]" />
                 </Link>
+                </HideInApp>
                 {isStaff && (
   <Link
     href="/staff"
@@ -241,7 +220,6 @@ export default async function DashboardPage() {
     <ArrowRight className="h-4 w-4 text-white" />
   </Link>
 )}
-                </HideInApp>
               </div>
             </div>
 

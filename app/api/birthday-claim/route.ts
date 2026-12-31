@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isBirthdayToday, torontoToday } from '@/lib/toronto'
 
 export async function POST() {
   try {
@@ -17,8 +18,7 @@ export async function POST() {
       )
     }
 
-    const today = new Date()
-    const rewardYear = today.getFullYear()
+    const rewardYear = torontoToday().year
 
     const { data: existing, error: existingError } = await supabase
       .from('user_rewards')
@@ -41,6 +41,19 @@ export async function POST() {
         alreadyClaimed: true,
       })
     }
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('birthday')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (!isBirthdayToday(profile?.birthday)) {
+      return NextResponse.json(
+        { error: 'The birthday drink can be claimed on your birthday' },
+        { status: 400 }
+      )
+    }
+
 const expiresAt = new Date()
 expiresAt.setDate(expiresAt.getDate() + 7)
     const { error: insertError } = await supabase.from('user_rewards').insert({

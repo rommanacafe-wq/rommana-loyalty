@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Coffee } from 'lucide-react'
 import { RommanaRound } from '@/components/rommana-round'
 
 export default function SignUpPage() {
@@ -28,7 +27,7 @@ export default function SignUpPage() {
     setLoading(true)
     setError(null)
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -50,6 +49,12 @@ export default function SignUpPage() {
       return
     }
 
+    // Already logged in, unless email confirmation is switched on.
+    if (data.session) {
+      window.location.href = '/dashboard'
+      return
+    }
+
     router.push('/auth/sign-up-success')
   }
 
@@ -64,9 +69,11 @@ export default function SignUpPage() {
           </div>
           </div>
           <CardTitle className="text-2xl font-serif">Join Rommana Rewards</CardTitle>
-          <CardDescription>Create an account to start earning points</CardDescription>
+          <CardDescription>
+            It&apos;s free, and you start with <strong>10 points</strong>. A coffee or tea is 50.
+          </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSignUp}>
+        <form onSubmit={handleSignUp} className="space-y-6">
           <CardContent className="space-y-4">
             {error && (
               <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -78,6 +85,7 @@ export default function SignUpPage() {
                 <Label htmlFor="firstName">First Name</Label>
                 <Input
                   id="firstName"
+                  autoComplete="given-name"
                   placeholder="Khalid"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -88,6 +96,7 @@ export default function SignUpPage() {
                 <Label htmlFor="lastName">Last Name</Label>
                 <Input
                   id="lastName"
+                  autoComplete="family-name"
                   placeholder="Kashmiri"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -101,6 +110,7 @@ export default function SignUpPage() {
             </label>
             <input
               id="phone"
+              autoComplete="tel"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -113,18 +123,20 @@ export default function SignUpPage() {
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                autoComplete="email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <p className="text-xs text-muted-foreground">We wont spam you we promise! This is to help reset your password!</p>
+              <p className="text-xs text-muted-foreground">You&apos;ll use this to log in and reset your password.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
+                autoComplete="new-password"
                 type="password"
                 placeholder="Create a password"
                 value={password}

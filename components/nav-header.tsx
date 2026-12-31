@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Coffee, LayoutDashboard, Gift, History, User, LogOut } from 'lucide-react'
+import { LayoutDashboard, Gift, History, ScanLine, User, LogOut } from 'lucide-react'
 import { disablePush } from '@/lib/native-app'
 import { cn } from '@/lib/utils'
 import { RommanaRound } from '@/components/rommana-round'
@@ -19,15 +19,16 @@ import { RommanaRound } from '@/components/rommana-round'
 
 interface NavHeaderProps {
   userName?: string
+  isStaff?: boolean
 }
 
-export function NavHeader({ userName }: NavHeaderProps) {
+export function NavHeader({ userName, isStaff }: NavHeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
 
   const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
     { href: '/rewards', label: 'Rewards', icon: Gift },
     { href: '/history', label: 'History', icon: History },
   ]
@@ -85,13 +86,14 @@ export function NavHeader({ userName }: NavHeaderProps) {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    'flex items-center justify-center p-2 rounded-md transition-colors',
+                    'flex min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium transition-colors',
                     pathname === link.href
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}
                 >
                   <Icon className="h-5 w-5" />
+                  {link.label}
                 </Link>
               )
             })}
@@ -117,6 +119,14 @@ export function NavHeader({ userName }: NavHeaderProps) {
                   Profile
                 </Link>
               </DropdownMenuItem>
+              {isStaff && (
+                <DropdownMenuItem asChild>
+                  <Link href="/staff" className="cursor-pointer">
+                    <ScanLine className="mr-2 h-4 w-4" />
+                    Staff scanner
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
