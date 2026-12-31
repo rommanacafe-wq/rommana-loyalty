@@ -8,7 +8,7 @@ const _playfair = Playfair_Display({ subsets: ['latin'] })
 const _geistMono = Geist_Mono({ subsets: ['latin'] })
 const notoNaskhArabic = Noto_Naskh_Arabic({
   subsets: ['arabic'],
-  weight: ['400', '600'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-arabic',
 })
 
