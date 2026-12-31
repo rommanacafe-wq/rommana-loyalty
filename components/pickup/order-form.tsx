@@ -77,7 +77,7 @@ export function OrderForm({ menu, firstTimes }: { menu: MenuSection[]; firstTime
       if (!res.ok) throw new Error(data.error)
       setQuote(data)
       setPickupAt((time) => (data.times.includes(time) ? time : (data.times[0] ?? '')))
-      if (data.subtotal >= CAFE_PAY_LIMIT_CENTS) setPayMethod('app')
+      if (data.subtotal > CAFE_PAY_LIMIT_CENTS) setPayMethod('app')
       return true
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Please try again.')
@@ -167,7 +167,7 @@ export function OrderForm({ menu, firstTimes }: { menu: MenuSection[]; firstTime
   )
 
   if (checkingOut) {
-    const cafeAllowed = !!quote && quote.subtotal < CAFE_PAY_LIMIT_CENTS
+    const cafeAllowed = !!quote && quote.subtotal <= CAFE_PAY_LIMIT_CENTS
     return (
       <div className="mt-6 space-y-6">
         <button
@@ -286,7 +286,7 @@ export function OrderForm({ menu, firstTimes }: { menu: MenuSection[]; firstTime
                       'Pay at the café',
                       cafeAllowed
                         ? 'Cash or card when you pick up'
-                        : `For orders under ${dollars(CAFE_PAY_LIMIT_CENTS)} before tax`,
+                        : `For orders up to ${dollars(CAFE_PAY_LIMIT_CENTS)} before tax`,
                     ],
                   ] as const
                 ).map(([value, title, detail]) => {

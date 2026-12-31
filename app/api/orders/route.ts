@@ -34,9 +34,9 @@ export async function POST(req: Request) {
     if (priced.total !== expectedTotal) {
       throw new OrderProblem('A price changed while you were ordering. Please check the new total.')
     }
-    if (payMethod === 'cafe' && priced.subtotal >= CAFE_PAY_LIMIT_CENTS) {
+    if (payMethod === 'cafe' && priced.subtotal > CAFE_PAY_LIMIT_CENTS) {
       throw new OrderProblem(
-        `Orders of ${dollars(CAFE_PAY_LIMIT_CENTS)} or more need to be paid in the app.`
+        `Orders over ${dollars(CAFE_PAY_LIMIT_CENTS)} before tax need to be paid in the app.`
       )
     }
 
