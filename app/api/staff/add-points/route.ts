@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/require-staff'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { syncGoogleWalletPoints } from '@/lib/wallet/google'
 import { pushPointsEarned, sendPush } from '@/lib/push'
-import { giveTreatIfFinished } from '@/lib/tatreez-visits'
+import { justFinishedPattern } from '@/lib/tatreez-visits'
 
 export async function POST(req: Request) {
   try {
@@ -62,16 +62,16 @@ export async function POST(req: Request) {
     const newBalance =
       updatedProfile?.points_balance ?? Number(profile.points_balance || 0) + pointsToAdd
 
-    const tatreezTreat = await giveTreatIfFinished(userId)
+    const finishedPattern = await justFinishedPattern(userId, amount)
 
     after(() =>
       Promise.all([
         syncGoogleWalletPoints(userId),
         pushPointsEarned(userId, pointsToAdd, newBalance),
-        tatreezTreat &&
+        finishedPattern &&
           sendPush(userId, {
             title: 'Your last stitch is ready',
-            body: `Open the app to finish your tatreez. You earned a ${tatreezTreat.toLowerCase()}!`,
+            body: 'Open the app to finish your tatreez and open your surprise box.',
           }),
       ])
     )
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       pointsAdded: pointsToAdd,
-      tatreezTreat,
+      finishedPattern,
       newPointsBalance: newBalance,
       newTotalPointsEarned:
         updatedProfile?.total_points_earned ??

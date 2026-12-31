@@ -1,17 +1,17 @@
 import { createHash } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
 import {
+  GIFT_TYPE,
   MIN_PURCHASE,
   STARTS_AT,
-  TREAT,
-  TREAT_TYPE,
   VISITS_PER_PATTERN,
   countVisits,
+  getGift,
 } from '@/lib/tatreez'
 
-type Client = ReturnType<typeof createAdminClient>
+type Client = Pick<ReturnType<typeof createAdminClient>, 'from'>
 
-export async function loadVisits(supabase: Pick<Client, 'from'>, userId: string) {
+async function loadPurchases(supabase: Client, userId: string) {
   const { data, error } = await supabase
     .from('transactions')
     .select('created_at')
@@ -21,44 +21,87 @@ export async function loadVisits(supabase: Pick<Client, 'from'>, userId: string)
     .gte('created_at', STARTS_AT)
 
   if (error) throw new Error(`Tatreez visits failed: ${error.message}`)
-  return countVisits(data ?? [])
+  return (data ?? []) as { created_at: string }[]
 }
 
-// The same customer and pattern always give the same ID, so a treat can't be given twice.
-function treatId(userId: string, pattern: number) {
-  const hex = createHash('sha256').update(`tatreez:${userId}:${pattern}`).digest('hex')
+export async function loadTatreez(supabase: Client, userId: string) {
+  const [purchases, { count, error }] = await Promise.all([
+    loadPurchases(supabase, userId),
+    supabase
+      .from('user_rewards')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('reward_type', GIFT_TYPE),
+  ])
+
+  if (error) throw new Error('Tatreez gifts failed')
+  return { visits: countVisits(purchases), boxesOpened: count ?? 0 }
+}
+
+// True if the purchase staff just added finished a pattern.
+// Never throws, so a problem here can't stop staff adding points.
+export async function justFinishedPattern(userId: string, amount: number) {
+  if (amount < MIN_PURCHASE) return false
+  try {
+    const purchases = await loadPurchases(createAdminClient(), userId)
+    const visits = countVisits(purchases)
+    // A second purchase on the same day adds no visit, so it finishes nothing.
+    const newest = purchases.reduce((a, b) => (a.created_at > b.created_at ? a : b))
+    const visitsBefore = countVisits(purchases.filter((purchase) => purchase !== newest))
+    return visits > visitsBefore && visits % VISITS_PER_PATTERN === 0
+  } catch (error) {
+    console.error('Tatreez check failed:', error)
+    return false
+  }
+}
+
+// The same customer and box always give the same ID, so a box can't be opened twice.
+function boxId(userId: string, box: number) {
+  const hex = createHash('sha256').update(`tatreez:${userId}:${box}`).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`
 }
 
-// Call after a purchase is saved. Returns the treat's name if a pattern was just finished.
-// Never throws, so a problem here can't stop staff adding points.
-export async function giveTreatIfFinished(userId: string) {
-  try {
-    const admin = createAdminClient()
-    const visits = await loadVisits(admin, userId)
-    // Checked on every purchase, so a treat that failed to save is given next time.
-    const finished = Math.floor(visits / VISITS_PER_PATTERN)
-    if (finished === 0) return null
+// Opens the customer's next box. Returns null if they haven't earned one.
+export async function openBox(userId: string) {
+  const admin = createAdminClient()
+  const { visits, boxesOpened } = await loadTatreez(admin, userId)
+  const box = boxesOpened + 1
+  if (box > Math.floor(visits / VISITS_PER_PATTERN)) return null
 
-    const { error } = await admin.from('user_rewards').insert({
-      id: treatId(userId, finished),
+  const gift = getGift(box)
+  const id = boxId(userId, box)
+  const { error } = await admin.from('user_rewards').insert({
+    id,
+    user_id: userId,
+    title: gift.title,
+    description: 'From your tatreez surprise box.',
+    reward_type: GIFT_TYPE,
+    reward_source: 'tatreez_card',
+    points_cost: 0,
+    // Points are added straight away, so there is nothing left to use at the counter.
+    status: gift.points ? 'redeemed' : 'available',
+    redeemed_at: gift.points ? new Date().toISOString() : null,
+  })
+
+  // 23505 means two taps arrived together. The other one is giving the gift.
+  if (error?.code === '23505') return gift
+  if (error) throw new Error(`Surprise box failed: ${error.message}`)
+
+  if (gift.points) {
+    // The update_points_on_transaction trigger adds the points to the profile.
+    const { error: pointsError } = await admin.from('transactions').insert({
       user_id: userId,
-      title: TREAT,
-      description: 'Your treat for finishing a tatreez pattern.',
-      status: 'available',
-      reward_type: TREAT_TYPE,
-      reward_source: 'tatreez_card',
-      points_cost: 0,
+      description: 'Tatreez surprise box',
+      amount: 0,
+      points_earned: gift.points,
     })
 
-    // 23505 means it was already given.
-    if (error) {
-      if (error.code !== '23505') console.error('Tatreez treat failed:', error)
-      return null
+    if (pointsError) {
+      // Close the box again, so they can try once more.
+      await admin.from('user_rewards').delete().eq('id', id)
+      throw new Error(`Surprise box points failed: ${pointsError.message}`)
     }
-    return TREAT
-  } catch (error) {
-    console.error('Tatreez treat failed:', error)
-    return null
   }
+
+  return gift
 }

@@ -3,8 +3,23 @@
 
 export const VISITS_PER_PATTERN = 5
 export const MIN_PURCHASE = 5
-export const TREAT = 'Free Coffee or Tea'
-export const TREAT_TYPE = 'tatreez_treat'
+export const GIFT_TYPE = 'tatreez_gift'
+
+export type Gift = { title: string; points?: number }
+
+// What is in each surprise box, in order, then round again. Everyone gets the same gifts in the
+// same order. Keep it that way: picking gifts at random would make this a prize draw, which has
+// its own rules in Canada.
+export const GIFTS: Gift[] = [
+  { title: 'A free cookie' },
+  { title: '10 points', points: 10 },
+  { title: '10% off one order (up to $5 off)' },
+  { title: 'A free tea' },
+]
+
+// Boxes are numbered from 1.
+export const getGift = (box: number) => GIFTS[(box - 1) % GIFTS.length]
+
 // Purchases before this don't count, so everyone starts with an empty cloth.
 export const STARTS_AT = '2026-12-31T00:00:00-05:00'
 

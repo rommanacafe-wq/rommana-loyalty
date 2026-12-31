@@ -1,13 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import { SurpriseBox } from '@/components/surprise-box'
 import {
   COLUMNS,
   MIN_PURCHASE,
   PATTERNS,
   ROWS,
-  TREAT,
   VISITS_PER_PATTERN,
   getProgress,
   getStitches,
@@ -58,7 +57,7 @@ function Needle({ stitches, progress }: { stitches: Stitch[]; progress: number }
   )
 }
 
-export function TatreezCard({ visits, treatWaiting }: { visits: number; treatWaiting: boolean }) {
+export function TatreezCard({ visits, boxesOpened }: { visits: number; boxesOpened: number }) {
   const [sewn, setSewn] = useState<number | null>(null)
   // While sewing: how far through the new part the needle is, in crosses (12.5 = halfway through the 13th).
   const [needle, setNeedle] = useState<number | null>(null)
@@ -68,7 +67,9 @@ export function TatreezCard({ visits, treatWaiting }: { visits: number; treatWai
   const stitches = useMemo(() => getStitches(pattern), [pattern])
   const { name, note } = PATTERNS[pattern]
   const left = VISITS_PER_PATTERN - stitched
-  const treat = TREAT.toLowerCase()
+  // The box appears once its pattern has been sewn on this phone.
+  const [opened, setOpened] = useState(boxesOpened)
+  const hasBox = needle === null && sewn !== null && sewn >= (opened + 1) * VISITS_PER_PATTERN
 
   // The part being sewn, in the order the needle travels: back and forth, row by row.
   const newPart = useMemo(
@@ -149,6 +150,9 @@ export function TatreezCard({ visits, treatWaiting }: { visits: number; treatWai
         {needle !== null && <Needle stitches={newPart} progress={needle} />}
       </svg>
 
+      {hasBox ? (
+        <SurpriseBox key={opened} onDone={() => setOpened(opened + 1)} />
+      ) : (
       <button
         type="button"
         onClick={sew}
@@ -161,19 +165,17 @@ export function TatreezCard({ visits, treatWaiting }: { visits: number; treatWai
           ? `Sew my stitch${waiting > 1 ? ` (${waiting} ready)` : ''}`
           : 'Visit us to earn your next stitch'}
       </button>
+      )}
 
       <p aria-live="polite" className="font-medium text-[#2f241f]">
         {needle !== null
           ? 'Watch your stitch go in.'
+          : hasBox
+          ? 'Your pattern is finished. Time to open your box!'
           : left === 0
-          ? `Mabrouk! You finished your pattern and earned a ${treat}.`
-          : `${left} more ${left === 1 ? 'stitch' : 'stitches'} for a ${treat}.`}
+          ? 'You finished this pattern. Your next visit starts a new one.'
+          : `${left} more ${left === 1 ? 'stitch' : 'stitches'} to a surprise box. There’s a gift in every one.`}
       </p>
-      {treatWaiting && waiting === 0 && needle === null && (
-        <Link href="/rewards" className="mt-2 inline-block font-medium text-[#620b0b] underline">
-          Your treat is ready to use
-        </Link>
-      )}
       <p className="mt-2 text-sm text-[#4d3f38]">
         Show your member card when you spend ${MIN_PURCHASE} or more to earn a stitch. One a day.
       </p>
