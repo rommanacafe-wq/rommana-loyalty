@@ -196,7 +196,7 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            <WalletPrompt {...availableWallets()} />
+            <WalletPrompt {...availableWallets(!!isStaff)} />
             <PushSettings onlyWhenOff />
 
             <div className="rommana-card rounded-3xl p-6">
