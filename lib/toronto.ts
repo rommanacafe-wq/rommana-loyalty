@@ -7,6 +7,12 @@ export function torontoToday() {
   return { year, month, day }
 }
 
+// Whole days since 1970 at the café. Goes up by one at midnight in Toronto.
+export function torontoDayNumber() {
+  const { year, month, day } = torontoToday()
+  return Date.UTC(year, month - 1, day) / 86_400_000
+}
+
 export function isBirthdayToday(birthday: string | null | undefined) {
   const [, month, day] = (birthday ?? '').split('-').map(Number)
   const today = torontoToday()

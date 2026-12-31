@@ -8,7 +8,11 @@ import { HideInApp } from '@/components/hide-in-app'
 import { PushSettings } from '@/components/push-settings'
 import { WalletPrompt } from '@/components/wallet-prompt'
 import { availableWallets } from '@/lib/wallet/config'
-import { isBirthdayToday, torontoToday } from '@/lib/toronto'
+import { isBirthdayToday, torontoDayNumber, torontoToday } from '@/lib/toronto'
+import { DailyWord } from '@/components/daily-word'
+import { TatreezCard } from '@/components/tatreez-card'
+import { TREAT_TYPE } from '@/lib/tatreez'
+import { loadVisits } from '@/lib/tatreez-visits'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -63,6 +67,19 @@ export default async function DashboardPage() {
     .maybeSingle()
 
   const hasClaimedThisYear = !!existingBirthdayReward
+
+  // If this fails, the rest of the dashboard should still show.
+  const visits = await loadVisits(supabase, user.id).catch((error) => {
+    console.error(error)
+    return null
+  })
+
+  const { data: treats } = await supabase
+    .from('user_rewards')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('reward_type', TREAT_TYPE)
+    .eq('status', 'available')
 
   return (
     <div className="min-h-screen bg-[#f8f5f0] px-6 py-8 text-[#2f241f]">
@@ -173,6 +190,9 @@ export default async function DashboardPage() {
                 )}
               </div>
             </div>
+
+            {visits !== null && <TatreezCard visits={visits} treatWaiting={!!treats?.length} />}
+            <DailyWord day={torontoDayNumber()} />
 
             <WalletPrompt {...availableWallets(!!isStaff)} />
             <PushSettings onlyWhenOff />
