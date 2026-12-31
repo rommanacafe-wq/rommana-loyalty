@@ -14,7 +14,10 @@ App ID (permanent): `ca.rommana.rewards`
 4. In App Store Connect, create the app with the same ID, and an API key with the Admin role.
 5. Add these to Vercel. Never commit them:
    - Notifications: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
-   - Google Wallet: `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_CLIENT_EMAIL`, `GOOGLE_WALLET_PRIVATE_KEY`
+   - Google Wallet: `GOOGLE_WALLET_ISSUER_ID`. It uses the Firebase service account, which needs the
+     Google Wallet API turned on in its project and Developer access in the Google Pay & Wallet
+     Console. To use a separate account, also add `GOOGLE_WALLET_CLIENT_EMAIL` and
+     `GOOGLE_WALLET_PRIVATE_KEY`
    - Apple Wallet: `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT`, `APPLE_PASS_KEY`,
      `APPLE_WWDR_CERT`, and `APPLE_PASS_KEY_PASSPHRASE` if the key has one
 6. Add these in GitHub > Settings > Secrets and variables > Actions:
