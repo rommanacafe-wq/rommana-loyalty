@@ -1,6 +1,6 @@
 import { getGoogleAccessToken, signJwt } from '@/lib/google-auth'
 import { googleWalletConfig } from './config'
-import { SITE_URL, getWalletMember, type WalletMember } from './member'
+import { CAFE_LOCATION, SITE_URL, getWalletMember, type WalletMember } from './member'
 
 const SCOPE = 'https://www.googleapis.com/auth/wallet_object.issuer'
 const API = 'https://walletobjects.googleapis.com/walletobjects/v1'
@@ -24,7 +24,23 @@ const objectId = (config: Config, userId: string) => `${config.issuerId}.member_
 
 async function ensureClass(config: Config) {
   const existing = await walletRequest(config, 'GET', `loyaltyClass/${classId(config)}`)
-  if (existing.ok) return
+  if (existing.ok) {
+    const [saved] = (await existing.json()).merchantLocations ?? []
+    if (
+      saved?.latitude === CAFE_LOCATION.latitude &&
+      saved?.longitude === CAFE_LOCATION.longitude
+    ) {
+      return
+    }
+
+    // The café moved. A failure here shouldn't stop someone adding their card.
+    const moved = await walletRequest(config, 'PATCH', `loyaltyClass/${classId(config)}`, {
+      merchantLocations: [CAFE_LOCATION],
+      reviewStatus: 'UNDER_REVIEW',
+    })
+    if (!moved.ok) console.error('Google location update failed:', moved.status, await moved.text())
+    return
+  }
   if (existing.status !== 404) {
     throw new Error(`Google class lookup failed: ${existing.status} ${await existing.text()}`)
   }
@@ -39,6 +55,8 @@ async function ensureClass(config: Config) {
     },
     hexBackgroundColor: '#620b0b',
     countryCode: 'CA',
+    // Google decides how close counts as nearby, and writes the notification.
+    merchantLocations: [CAFE_LOCATION],
     reviewStatus: 'UNDER_REVIEW',
   })
 

@@ -2,7 +2,7 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import { PKPass } from 'passkit-generator'
 import { appleWalletConfig } from './config'
-import { SITE_URL, getWalletMember } from './member'
+import { CAFE_LOCATION, SITE_URL, getWalletMember } from './member'
 
 const IMAGES = ['icon.png', 'icon@2x.png', 'icon@3x.png', 'logo.png', 'logo@2x.png', 'logo@3x.png']
 
@@ -40,8 +40,12 @@ export async function createApplePass(userId: string) {
   )
   pass.backFields.push(
     { key: 'points', label: 'Your points and rewards', value: `${SITE_URL}/dashboard` },
-    { key: 'about', label: 'Rommana Café', value: 'Kitchener, Ontario. Show this card when you order to earn points.' }
+    { key: 'about', label: 'Rommana Café', value: '569 Lancaster St W, Kitchener. Show this card when you order to earn points.' }
   )
+  pass.setLocations({
+    ...CAFE_LOCATION,
+    relevantText: "You're near Rommana. Drop in for a coffee!",
+  })
   pass.setBarcodes({
     format: 'PKBarcodeFormatQR',
     message: member.qrValue,
