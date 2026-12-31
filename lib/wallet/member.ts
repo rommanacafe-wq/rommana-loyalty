@@ -2,6 +2,10 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 export const SITE_URL = 'https://rewards.rommana.ca'
 
+// 569 Lancaster St W, Kitchener. Phones show the wallet card when someone is close by.
+// Update this if the café moves. Saved Google cards follow; iPhone cards must be added again.
+export const CAFE_LOCATION = { latitude: 43.4795808, longitude: -80.4849979 }
+
 export type WalletMember = {
   id: string
   name: string
