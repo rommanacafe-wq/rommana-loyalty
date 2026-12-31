@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { LayoutDashboard, Gift, History, Megaphone, ScanLine, User, LogOut } from 'lucide-react'
+import { LayoutDashboard, Gift, ClipboardList, Coffee, History, Megaphone, ScanLine, User, LogOut } from 'lucide-react'
 import { disablePush } from '@/lib/native-app'
 import { cn } from '@/lib/utils'
 import { RommanaRound } from '@/components/rommana-round'
@@ -21,15 +21,17 @@ interface NavHeaderProps {
   userName?: string
   isStaff?: boolean
   canAnnounce?: boolean
+  canOrder?: boolean
 }
 
-export function NavHeader({ userName, isStaff, canAnnounce }: NavHeaderProps) {
+export function NavHeader({ userName, isStaff, canAnnounce, canOrder }: NavHeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
 
   const navLinks = [
     { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
+    ...(canOrder ? [{ href: '/order', label: 'Order', icon: Coffee }] : []),
     { href: '/rewards', label: 'Rewards', icon: Gift },
     { href: '/history', label: 'History', icon: History },
   ]
@@ -79,7 +81,7 @@ export function NavHeader({ userName, isStaff, canAnnounce }: NavHeaderProps) {
 
         <div className="flex items-center gap-2">
           {/* Mobile nav */}
-          <nav className="flex md:hidden items-center gap-1">
+          <nav className="flex md:hidden items-center gap-0.5">
             {navLinks.map((link) => {
               const Icon = link.icon
               return (
@@ -87,7 +89,7 @@ export function NavHeader({ userName, isStaff, canAnnounce }: NavHeaderProps) {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    'flex min-w-14 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium transition-colors',
+                    'flex min-w-13 flex-col items-center justify-center gap-0.5 rounded-md px-1.5 py-1 text-xs font-medium transition-colors',
                     pathname === link.href
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -125,6 +127,14 @@ export function NavHeader({ userName, isStaff, canAnnounce }: NavHeaderProps) {
                   <Link href="/staff/announcements" className="cursor-pointer">
                     <Megaphone className="mr-2 h-4 w-4" />
                     Send an announcement
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {isStaff && (
+                <DropdownMenuItem asChild>
+                  <Link href="/staff/orders" className="cursor-pointer">
+                    <ClipboardList className="mr-2 h-4 w-4" />
+                    Pickup orders
                   </Link>
                 </DropdownMenuItem>
               )}

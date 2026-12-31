@@ -9,6 +9,10 @@ import {
   getGift,
 } from '@/lib/tatreez'
 
+// The purchases that count as a café visit.
+const VISIT_KINDS = ['In-store purchase', 'Pickup order'] as const
+export type VisitKind = (typeof VISIT_KINDS)[number]
+
 type Client = Pick<ReturnType<typeof createAdminClient>, 'from'>
 
 async function loadPurchases(supabase: Client, userId: string) {
@@ -16,7 +20,7 @@ async function loadPurchases(supabase: Client, userId: string) {
     .from('transactions')
     .select('created_at')
     .eq('user_id', userId)
-    .eq('description', 'In-store purchase')
+    .in('description', VISIT_KINDS)
     .gte('amount', MIN_PURCHASE)
     .gte('created_at', STARTS_AT)
 

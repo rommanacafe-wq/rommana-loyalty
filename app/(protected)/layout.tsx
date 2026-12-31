@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { canSendAnnouncements } from '@/lib/announcement-access'
+import { canSeeOrdering, getPickupMode } from '@/lib/pickup/access'
 import { NavHeader } from '@/components/nav-header'
 
 export default async function ProtectedLayout({
@@ -31,13 +32,20 @@ export default async function ProtectedLayout({
 
   const canAnnounce = await canSendAnnouncements(supabase, user.id)
 
+  const canOrder = canSeeOrdering(await getPickupMode(), !!staffUser)
+
   const userName = profile
     ? `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || user.email
     : user.email
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <NavHeader userName={userName} isStaff={!!staffUser} canAnnounce={canAnnounce} />
+      <NavHeader
+        userName={userName}
+        isStaff={!!staffUser}
+        canAnnounce={canAnnounce}
+        canOrder={canOrder}
+      />
       <main className="flex-1">{children}</main>
     </div>
   )

@@ -10,7 +10,8 @@ const sections: { title: string; items: string[] }[] = [
       'Your name, email address and phone number, and your birthday if you choose to add it.',
       'Your loyalty code, points, rewards, and the amount and date of purchases you scan for.',
       'If you turn on notifications in the app, a code that lets us send them to your phone.',
-      'Basic, anonymous statistics about how the website is used.',
+      'If you order for pickup, what you ordered, your pickup time and any note you add.',
+      'Basic, anonymous statistics about how the website and app are used, including your approximate city. We do not track your exact location.',
     ],
   },
   {
@@ -27,6 +28,7 @@ const sections: { title: string; items: string[] }[] = [
     items: [
       'Supabase stores the data and Vercel hosts the website. Both may store or process it in the United States.',
       'Google Firebase and Apple deliver notifications if you turn them on.',
+      'If you pay for a pickup order in the app, Square takes the payment on its own page. We never see or store your card number.',
       'If you add your card to Google Wallet, Google receives your name, loyalty code and points. An Apple Wallet card is saved to your device.',
     ],
   },

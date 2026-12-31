@@ -1,16 +1,12 @@
-import { NextResponse, after } from 'next/server'
+import { NextResponse } from 'next/server'
+import { recordPurchase } from '@/lib/record-purchase'
 import { requireStaff } from '@/lib/require-staff'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { syncGoogleWalletPoints } from '@/lib/wallet/google'
-import { pushPointsEarned, sendPush } from '@/lib/push'
-import { justFinishedPattern } from '@/lib/tatreez-visits'
 
 export async function POST(req: Request) {
   try {
     const denied = await requireStaff()
     if (denied) return denied
 
-    const supabaseAdmin = createAdminClient()
     const { userId, amountSpent } = await req.json()
 
     if (!userId || amountSpent === undefined || amountSpent === null) {
@@ -22,69 +18,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid amount' }, { status: 400 })
     }
 
-    const pointsToAdd = Math.floor(amount)
+    const result = await recordPurchase(userId, amount, 'In-store purchase')
+    if (!result) return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
 
-    const { data: profile, error: profileError } = await supabaseAdmin
-      .from('profiles')
-      .select('id, points_balance, total_points_earned')
-      .eq('id', userId)
-      .single()
-
-    if (profileError || !profile) {
-      return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
-    }
-
-    const { error: transactionError } = await supabaseAdmin
-      .from('transactions')
-      .insert({
-        user_id: userId,
-        description: 'In-store purchase',
-        amount,
-        points_earned: pointsToAdd,
-      })
-
-    if (transactionError) {
-      return NextResponse.json({ error: transactionError.message }, { status: 500 })
-    }
-
-    // The update_points_on_transaction trigger has already added the points.
-    // Do not update profiles.points_balance here.
-    const { data: updatedProfile, error: balanceError } = await supabaseAdmin
-      .from('profiles')
-      .select('points_balance, total_points_earned')
-      .eq('id', userId)
-      .single()
-
-    if (balanceError) {
-      console.error('Points added, but reading the new balance failed:', balanceError)
-    }
-
-    const newBalance =
-      updatedProfile?.points_balance ?? Number(profile.points_balance || 0) + pointsToAdd
-
-    const finishedPattern = await justFinishedPattern(userId, amount)
-
-    after(() =>
-      Promise.all([
-        syncGoogleWalletPoints(userId),
-        pushPointsEarned(userId, pointsToAdd, newBalance),
-        finishedPattern &&
-          sendPush(userId, {
-            title: 'Your last stitch is ready',
-            body: 'Open the app to finish your tatreez and open your surprise box.',
-          }),
-      ])
-    )
-
-    return NextResponse.json({
-      success: true,
-      pointsAdded: pointsToAdd,
-      finishedPattern,
-      newPointsBalance: newBalance,
-      newTotalPointsEarned:
-        updatedProfile?.total_points_earned ??
-        Number(profile.total_points_earned || 0) + pointsToAdd,
-    })
+    return NextResponse.json({ success: true, ...result })
   } catch (error) {
     console.error('ADD POINTS API ERROR:', error)
     return NextResponse.json(

@@ -50,3 +50,20 @@ People listed in the `announcement_admins` table send them at `/staff/announceme
 
 - Privacy policy: `/privacy`
 - Account deletion: `/delete-account`
+
+## Pickup ordering
+
+Ordering stays hidden until both of these are done:
+
+1. Run `scripts/010_create_pickup_orders.sql` in Supabase.
+2. In Vercel, add `SQUARE_ACCESS_TOKEN` (the Production access token from
+   developer.squareup.com) for Production, then redeploy. Keep it secret: never
+   put it in this repository.
+
+Ordering then starts as "Staff only", so only staff accounts see it. Test it, then
+open it to customers from Staff > Pickup orders. The same page pauses it.
+
+- The menu, prices, sold-out items, tax and opening hours come from Square.
+- `lib/pickup/menu-config.ts` lists which items can be ordered.
+- `lib/pickup/rules.ts` holds the preparation time and the pay-at-café limit.
+- Square's regular hours do not include holidays, so pause ordering on those days.
