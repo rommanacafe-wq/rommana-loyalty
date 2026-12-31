@@ -1,7 +1,7 @@
 export const PREP_MINUTES = 15
 export const SLOT_MINUTES = 10
-// Orders of this much or more, before tax, must be paid in the app.
-export const CAFE_PAY_LIMIT_CENTS = 2500
+// The most a customer can order, before tax, and still pay at the café.
+export const CAFE_PAY_LIMIT_CENTS = 1000
 export const MAX_ITEMS = 20
 export const CAFE_PHONE = '226-444-6625'
 
