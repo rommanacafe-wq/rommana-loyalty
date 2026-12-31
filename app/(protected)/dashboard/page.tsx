@@ -189,7 +189,7 @@ export default async function DashboardPage() {
             {tatreez && <TatreezCard {...tatreez} />}
             <DailyWord day={torontoDayNumber()} />
 
-            <WalletPrompt {...availableWallets(!!isStaff)} />
+            <WalletPrompt {...availableWallets()} />
             <PushSettings onlyWhenOff />
 
             <div className="rommana-card rounded-3xl p-6">
