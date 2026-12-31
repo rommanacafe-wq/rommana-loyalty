@@ -7,8 +7,11 @@ export function pem(value: string | undefined) {
 
 export function googleWalletConfig() {
   const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID?.trim()
-  const clientEmail = process.env.GOOGLE_WALLET_CLIENT_EMAIL?.trim()
-  const privateKey = pem(process.env.GOOGLE_WALLET_PRIVATE_KEY)
+  // Uses the notifications service account unless the wallet has its own.
+  // Email and key must come from the same account.
+  const source = process.env.GOOGLE_WALLET_PRIVATE_KEY ? 'GOOGLE_WALLET' : 'FIREBASE'
+  const clientEmail = process.env[`${source}_CLIENT_EMAIL`]?.trim()
+  const privateKey = pem(process.env[`${source}_PRIVATE_KEY`])
 
   return issuerId && clientEmail && privateKey ? { issuerId, clientEmail, privateKey } : null
 }
