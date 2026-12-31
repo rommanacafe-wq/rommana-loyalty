@@ -660,12 +660,6 @@ setVisibleRedemptions(5)
             <p className="mt-2 text-sm text-[#4d3f38]">
               Find a customer, then add points or redeem a reward.
             </p>
-            <a
-              href="/staff/announcements"
-              className="mt-4 inline-flex min-h-11 items-center rounded-2xl border border-[#620b0b]/15 px-5 py-2 font-medium text-[#620b0b]"
-            >
-              Send an announcement
-            </a>
           </div>
           
         </div>

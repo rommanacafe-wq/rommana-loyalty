@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { canSendAnnouncements } from '@/lib/announcement-access'
 import { createClient } from '@/lib/supabase/server'
 import { AnnouncementForm } from './announcement-form'
 
@@ -10,13 +11,7 @@ export default async function AnnouncementsPage() {
 
   if (!user) redirect('/auth/login')
 
-  const { data: staffUser } = await supabase
-    .from('staff_users')
-    .select('user_id')
-    .eq('user_id', user.id)
-    .maybeSingle()
-
-  if (!staffUser) redirect('/dashboard')
+  if (!(await canSendAnnouncements(supabase, user.id))) redirect('/dashboard')
 
   return <AnnouncementForm />
 }
